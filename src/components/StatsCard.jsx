@@ -47,7 +47,7 @@ export const StatsCard = ({
             <span className="text-green-400 font-semibold">
               {classInfo.icon} {classInfo.name}
             </span>{" "}
-            • RPG attributes calculated from class and XP
+            • Change class in Character Sheet
           </p>
         </div>
         <div className="text-right">
@@ -82,6 +82,39 @@ export const StatsCard = ({
       <div className="flex justify-center py-4">
         <RadarChart stats={derivedStats} level={levelData.level} />
       </div>
+      {/* Overall Power Summary */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ delay: 0.4 }}
+        className={`mt-8 p-6 rounded-2xl border ${
+          isDark
+            ? "bg-gradient-to-r from-zinc-800/50 to-zinc-800/30 border-green-500/30"
+            : "bg-gradient-to-r from-green-50/50 to-green-50/30 border-green-300/30"
+        }`}
+      >
+        <div className="flex justify-between items-center">
+          <div>
+            <p className="text-sm uppercase tracking-widest text-green-400 mb-2">
+              ⚔️ Overall Power Level
+            </p>
+            <p className={isDark ? "text-zinc-300" : "text-gray-700"}>
+              Average:{" "}
+              {(
+                Object.values(derivedStats).reduce((a, b) => a + b) / 4
+              ).toFixed(1)}{" "}
+              / 10
+            </p>
+          </div>
+          <div className="text-4xl font-bold text-green-400">
+            {Math.round(
+              (Object.values(derivedStats).reduce((a, b) => a + b) / 4) * 10,
+            )}
+            %
+          </div>
+        </div>
+      </motion.div>
     </motion.div>
   );
 };

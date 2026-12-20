@@ -6,7 +6,7 @@ My portfolio takes the form of an RPG character sheet. Pick a class to change wh
 
 ## Two ways to explore
 
-[Adventure Mode](https://noctryx.me) opens with a skippable intro once per tab session. [Recruiter Mode](https://noctryx.me/?mode=recruiter) opens directly to my résumé, experience and project case studies without game effects. Both modes share the same project data, skill filters and contact form.
+[Adventure Mode](https://noctryx.me) opens with the original skippable boot sequence. Direct section links and reduced-motion preferences skip it. The footer links to Recruiter Mode. [Recruiter Mode](https://noctryx.me/?mode=recruiter) opens directly to my résumé, experience and project case studies without game effects. Both modes share the same project data, skill filters and contact form.
 
 ## Quest log
 

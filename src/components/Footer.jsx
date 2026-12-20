@@ -18,6 +18,9 @@ export const Footer = ({ isDark }) => {
             visible progression, and a direct path to collaboration.
           </p>
         </div>
+        <a className="text-sm text-green-400 hover:underline" href="/?mode=recruiter">
+          Recruiter Mode ↗
+        </a>
       </div>
     </footer>
   );

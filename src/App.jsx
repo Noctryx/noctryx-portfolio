@@ -1,6 +1,3 @@
-import { Recruiter, Timeline, ModeLink } from "./components/Profile";
-import { CaseStudy } from "./components/CaseStudy";
-import "./profile.css";
 import pfp from "./assets/pfp.webp";
 import { useRPGSounds } from "./hooks/useRPGSounds";
 import { ParticleConstellation } from "./components/ParticleConstellation";
@@ -85,13 +82,6 @@ function CursorEffects() {
 }
 
 export default function NoctryxPortfolio() {
-  return new URLSearchParams(location.search).get("mode") === "recruiter" ? (
-    <Recruiter />
-  ) : (
-    <Adventure />
-  );
-}
-function Adventure() {
   const { isDark } = useTheme();
   const { playClassSwitch, playQuestOpen, playSkillSelect, playSkillDeselect } =
     useRPGSounds();
@@ -99,23 +89,10 @@ function Adventure() {
   const [toasts, setToasts] = useState([]);
   const [selectedClass, setSelectedClass] = useState("GENERALIST");
   const [selectedSkill, setSelectedSkill] = useState(null);
-  const [introComplete, setIntroComplete] = useState(() => {
-    if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return true;
-    try {
-      return !!sessionStorage.getItem("noctryx.boot");
-    } catch {
-      return false;
-    }
-  });
-  const finishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem("noctryx.boot", "1");
-    } catch {
-      /* Storage may be disabled. */
-    }
-    setIntroComplete(true);
-  }, []);
+  const [introComplete, setIntroComplete] = useState(
+    () => !!location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const finishIntro = useCallback(() => setIntroComplete(true), []);
 
   const classConfig = CLASSES[selectedClass] ?? CLASSES.GENERALIST;
 
@@ -220,7 +197,7 @@ function Adventure() {
   const traits = [
     {
       title: "Steadfast Resolve",
-      text: "I built VenkyOS to put recurring tasks, daily planning and progress reviews in one place.",
+      text: "Operates with a disciplined focus, turning abstract ideas into usable systems without abandoning the quest halfway.",
     },
     {
       title: "Adaptive Intellect",
@@ -234,18 +211,20 @@ function Adventure() {
 
   return (
     <>
-      {!introComplete && <BossIntro onComplete={finishIntro} />}
+      {!introComplete && (
+        <BossIntro onComplete={finishIntro} />
+      )}
       <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text)] overflow-x-hidden relative px-6 md:px-20 py-20 font-sans scroll-smooth cursor-none">
         <CursorEffects />
 
-        <div className="absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.14),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_30%)]" />
+        <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.14),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_30%)]" />
 
         <ParallaxSection offset={30}>
-          <div className="absolute top-20 left-20 w-72 h-72 bg-green-500/5 blur-3xl rounded-full" />
+          <div className="absolute top-20 left-20 w-72 h-72 bg-green-500/5 blur-3xl rounded-full pointer-events-none" />
         </ParallaxSection>
 
         <ParallaxSection offset={40}>
-          <div className="absolute bottom-20 right-20 w-72 h-72 bg-emerald-400/5 blur-3xl rounded-full" />
+          <div className="absolute bottom-20 right-20 w-72 h-72 bg-emerald-400/5 blur-3xl rounded-full pointer-events-none" />
         </ParallaxSection>
 
         <div className="fixed right-10 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col items-center gap-4">
@@ -292,12 +271,12 @@ function Adventure() {
           <div className="w-[2px] h-20 bg-zinc-700" />
         </div>
 
-        <nav className="fixed top-0 left-0 w-full px-4 lg:px-12 py-3 flex justify-between items-center border-b border-zinc-900 bg-black/70 backdrop-blur-xl z-50">
-          <h1 className="text-lg sm:text-2xl font-bold tracking-wider text-green-400">
+        <nav className="fixed top-0 left-0 w-full px-6 md:px-20 py-6 flex justify-between items-center border-b border-zinc-900 bg-black/70 backdrop-blur-xl z-50">
+          <h1 className="text-2xl font-bold tracking-wider text-green-400">
             NOCTRYX
           </h1>
 
-          <div className="hidden lg:flex gap-6 text-[var(--app-text-muted)]">
+          <div className="hidden md:flex gap-8 text-[var(--app-text-muted)]">
             {[
               ["about", "About"],
               ["skills", "Skills"],
@@ -324,7 +303,6 @@ function Adventure() {
             ))}
           </div>
 
-          <ModeLink />
           <MobileNav
             activeSection={activeSection}
             setActiveSection={setActiveSection}
@@ -375,7 +353,9 @@ function Adventure() {
               </AnimatePresence>
             </div>
 
-            <div className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/90 shadow-[0_0_30px_rgba(34,197,94,0.12)] aspect-[16/10]">
+            <div
+              className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/90 shadow-[0_0_30px_rgba(34,197,94,0.12)] aspect-[16/10]"
+            >
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,197,94,0.16),transparent_45%),linear-gradient(135deg,rgba(9,9,11,0.95),rgba(24,24,27,0.92))]" />
               <div className="relative z-10 flex h-full flex-col items-center justify-center text-center px-6">
                 <img
@@ -459,7 +439,7 @@ function Adventure() {
         <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8 }}
           className="relative py-10 grid md:grid-cols-3 gap-6"
         >
@@ -482,7 +462,7 @@ function Adventure() {
           id="skills"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8 }}
           className="relative py-20 space-y-12"
         >
@@ -501,6 +481,7 @@ function Adventure() {
                 if (skill) playSkillSelect();
                 else playSkillDeselect();
               }}
+              selectedClass={classConfig}
             />
           </div>
         </motion.section>
@@ -509,11 +490,10 @@ function Adventure() {
           id="projects"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8 }}
           className="relative py-20"
         >
-          {!selectedSkill && <CaseStudy project={PROJECTS[0]} flagship />}
           <QuestLog
             key={selectedSkill ?? "all"}
             isDark={isDark}
@@ -528,12 +508,11 @@ function Adventure() {
           id="experience"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8 }}
           className="relative py-20"
         >
           <div className="space-y-10">
-            <Timeline />
             <StatsCard
               isDark={isDark}
               selectedClass={selectedClass}
@@ -547,7 +526,7 @@ function Adventure() {
           id="contact"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8 }}
           className="relative py-20 border-t border-zinc-800 mt-10"
         >
@@ -615,7 +594,7 @@ function Adventure() {
                 <h3 className="text-2xl font-semibold mb-6 text-green-400">
                   Send a Raven
                 </h3>
-                <ContactForm />
+                <ContactForm onSuccess={() => addToast("Submission received! 🎉")} />
               </div>
             </div>
           </div>

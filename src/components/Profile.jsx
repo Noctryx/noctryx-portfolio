@@ -1,21 +1,12 @@
+import "../profile.css";
 import { useState } from "react";
 import { PROJECTS } from "../data/projects";
 import { timeline, highlights, resume, email } from "../data/profile";
 import { CaseStudy } from "./CaseStudy";
-import { SkillFilter } from "./SkillFilter";
+import { RecruiterSkills } from "./RecruiterSkills";
 import { ContactForm } from "./ContactForm";
 import portrait from "../assets/pfp.webp";
 
-export function ModeLink({ professional = false }) {
-  return (
-    <a
-      className="mode-link"
-      href={professional ? "/#about" : "/?mode=recruiter"}
-    >
-      {professional ? "Adventure Mode" : "Recruiter Mode"}
-    </a>
-  );
-}
 export function Timeline() {
   return (
     <div className="career">
@@ -43,7 +34,7 @@ export function Timeline() {
     </div>
   );
 }
-export function Recruiter() {
+export default function Recruiter() {
   const [skill, select] = useState(null);
   const projects = PROJECTS.filter((p) => !skill || p.skills.includes(skill));
   return (
@@ -60,7 +51,9 @@ export function Recruiter() {
               </a>
             ))}
           </div>
-          <ModeLink professional />
+          <a className="mode-link" href="/">
+            Adventure Mode
+          </a>
         </div>
       </nav>
       <main id="top">
@@ -90,11 +83,7 @@ export function Recruiter() {
         </section>
         <section id="skills">
           <h2>Skills in practice</h2>
-          <SkillFilter
-            professional
-            selectedSkill={skill}
-            onSelectSkill={select}
-          />
+          <RecruiterSkills selectedSkill={skill} onSelectSkill={select} />
         </section>
         <section id="projects">
           <h2>Selected work</h2>

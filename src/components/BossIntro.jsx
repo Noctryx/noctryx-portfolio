@@ -9,54 +9,53 @@ const BOOT_LINES = [
     delay: 0,
     color: "text-zinc-500",
   },
-  { text: "> LOADING ADVENTURER DATA...", delay: 120, color: "text-zinc-500" },
+  { text: "> LOADING ADVENTURER DATA...", delay: 600, color: "text-zinc-500" },
   {
     text: "> CLASS: GENERALIST DETECTED",
-    delay: 260,
+    delay: 1300,
     color: "text-green-400",
   },
-  {
-    text: `> SKILLS: ${skillCount} UNLOCKED`,
-    delay: 380,
-    color: "text-green-400",
-  },
+  { text: `> SKILLS: ${skillCount} UNLOCKED`, delay: 1900, color: "text-green-400" },
   {
     text: `> ACHIEVEMENTS: ${earned} / ${ACHIEVEMENTS.length} EARNED`,
-    delay: 500,
+    delay: 2500,
     color: "text-green-400",
   },
   {
     text: "> XP THRESHOLD: ████████████ EXCEEDED",
-    delay: 620,
+    delay: 3100,
     color: "text-amber-400",
   },
   {
     text: "> WARNING: HIGH-LEVEL ADVENTURER DETECTED",
-    delay: 780,
+    delay: 3900,
     color: "text-red-400",
   },
-  { text: "> LOADING PORTFOLIO...", delay: 940, color: "text-zinc-400" },
+  { text: "> LOADING PORTFOLIO...", delay: 4700, color: "text-zinc-400" },
 ];
 
-const HERO_APPEAR_DELAY = 1000;
+const HERO_APPEAR_DELAY = 5400;
+const SKIP_ENABLE_DELAY = 800;
 
 export function BossIntro({ onComplete }) {
   const [visibleLines, setVisibleLines] = useState([]);
   const [showHero, setShowHero] = useState(false);
+  const [skippable, setSkippable] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [scanline, setScanline] = useState(0);
 
   const finish = useCallback(() => {
+    if (exiting) return;
     setExiting(true);
-  }, []);
-  useEffect(() => {
-    if (!exiting) return;
-    const done = setTimeout(onComplete, 230);
-    return () => clearTimeout(done);
+    setTimeout(() => onComplete(), 700);
   }, [exiting, onComplete]);
 
   useEffect(() => {
-    if (exiting) return;
+    const skipTimer = setTimeout(() => setSkippable(true), SKIP_ENABLE_DELAY);
+    return () => clearTimeout(skipTimer);
+  }, []);
+
+  useEffect(() => {
     const timers = BOOT_LINES.map((line, idx) =>
       setTimeout(() => {
         setVisibleLines((prev) => [...prev, idx]);
@@ -64,14 +63,14 @@ export function BossIntro({ onComplete }) {
     );
 
     const heroTimer = setTimeout(() => setShowHero(true), HERO_APPEAR_DELAY);
-    const autoFinish = setTimeout(() => finish(), HERO_APPEAR_DELAY + 650);
+    const autoFinish = setTimeout(() => finish(), HERO_APPEAR_DELAY + 2200);
 
     return () => {
       timers.forEach(clearTimeout);
       clearTimeout(heroTimer);
       clearTimeout(autoFinish);
     };
-  }, [exiting, finish]);
+  }, [finish]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -82,11 +81,11 @@ export function BossIntro({ onComplete }) {
 
   useEffect(() => {
     const handleKey = () => {
-      finish();
+      if (skippable) finish();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [finish]);
+  }, [skippable, finish]);
 
   return (
     <AnimatePresence>
@@ -95,10 +94,10 @@ export function BossIntro({ onComplete }) {
           key="boss-intro"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.22, ease: "easeIn" }}
+          transition={{ duration: 0.6, ease: "easeIn" }}
           className="fixed inset-0 z-[99999] flex flex-col items-center justify-center overflow-hidden"
           style={{ background: "#000000" }}
-          onClick={finish}
+          onClick={() => skippable && finish()}
         >
           {/* Scanline overlay */}
           <div
@@ -197,7 +196,7 @@ export function BossIntro({ onComplete }) {
 
             {/* Skip hint */}
             <AnimatePresence>
-              {!showHero && (
+              {skippable && !showHero && (
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -224,7 +223,7 @@ function TypingLine({ text }) {
       i++;
       setDisplayed(text.slice(0, i));
       if (i >= text.length) clearInterval(interval);
-    }, 8);
+    }, 18);
     return () => clearInterval(interval);
   }, [text]);
 

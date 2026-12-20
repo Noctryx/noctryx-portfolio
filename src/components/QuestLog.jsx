@@ -1,4 +1,3 @@
-import { CaseStudy } from "./CaseStudy";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { QUEST_TYPES } from "../utils/rpgData";
@@ -35,9 +34,9 @@ export const QuestLog = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
+      viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.6 }}
-      className={`rounded-3xl p-3 sm:p-8 border backdrop-blur-xl ${
+      className={`rounded-3xl p-8 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"
           : "bg-white/80 border-green-200/30"
@@ -75,14 +74,7 @@ export const QuestLog = ({
           }`}
         >
           <p className="text-[var(--app-text-muted)]">
-            For C++ and DSA, explore my{" "}
-            <a
-              className="underline"
-              href="https://github.com/Noctryx/dsa-practice"
-            >
-              practice repository ↗
-            </a>
-            .
+            No quests match this skill filter yet.
           </p>
         </div>
       ) : null}
@@ -219,31 +211,30 @@ const QuestCard = ({
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
       transition={{ delay }}
-
-      className={`rounded-2xl border overflow-hidden transition ${
+      className={`rounded-2xl border overflow-hidden cursor-pointer transition ${
         isDark
           ? "bg-zinc-800/40 border-zinc-700/50 hover:border-green-400/50 hover:shadow-[0_0_15px_rgba(34,197,94,0.2)]"
           : "bg-gray-50/50 border-gray-200/50 hover:border-green-400/50 hover:shadow-[0_0_15px_rgba(34,197,94,0.15)]"
       }`}
     >
       <div
+        className="p-5"
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
         onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
             onToggle();
           }
         }}
-        className="cursor-pointer p-4"
       >
         <div className="flex items-start gap-4">
           <div className="text-3xl flex-shrink-0">{questTypeIcon}</div>
 
           <div className="flex-1">
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-4 mb-2">
+            <div className="flex items-start justify-between gap-4 mb-2">
               <div>
                 <h5 className="text-lg font-bold text-[var(--app-text)]">
                   {quest.title}
@@ -330,7 +321,65 @@ const QuestCard = ({
               isDark ? "border-zinc-700/50" : "border-gray-200/50"
             }`}
           >
-            <CaseStudy project={quest} />
+            <div className="p-5 space-y-4">
+              <p
+                className={`text-sm ${isDark ? "text-zinc-300" : "text-gray-700"}`}
+              >
+                {quest.details?.purpose}
+              </p>
+
+              <div>
+                <p className="text-xs uppercase tracking-widest text-green-400 mb-3">
+                  Features Unlocked
+                </p>
+                <ul className="grid md:grid-cols-2 gap-2">
+                  {quest.details?.features?.map((feature) => (
+                    <li
+                      key={feature}
+                      className={`text-xs px-3 py-2 rounded-lg ${
+                        isDark
+                          ? "bg-zinc-800/50 text-zinc-300"
+                          : "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      • {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={quest.details?.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs px-4 py-2 rounded-lg bg-green-500/20 text-green-400 hover:bg-green-500/30 transition"
+                >
+                  View Code
+                </a>
+                {quest.study.sandbox && (
+                  <a href={quest.study.sandbox} target="_blank" rel="noreferrer"
+                    className="text-xs px-4 py-2 rounded-lg bg-zinc-700/40 text-[var(--app-text)] hover:bg-zinc-700/60 transition">
+                    Try Sandbox
+                  </a>
+                )}
+                <a href={`/cases/${quest.study.id}.mp4`} target="_blank" rel="noreferrer"
+                  className="text-xs px-4 py-2 rounded-lg bg-zinc-700/40 text-[var(--app-text)] hover:bg-zinc-700/60 transition">
+                  Watch walkthrough
+                </a>
+                {quest.details?.live && (
+                  <a
+                    href={quest.details?.live}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs px-4 py-2 rounded-lg bg-zinc-700/40 text-[var(--app-text)] hover:bg-zinc-700/60 transition"
+                  >
+                    Live Demo
+                  </a>
+                )}
+              </div>
+              <p className="text-xs text-[var(--app-text-muted)]">{quest.study.note}</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
