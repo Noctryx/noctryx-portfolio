@@ -1,6 +1,6 @@
 # Noctryx | P Venkata Srinivas
 
-[Visit noctryx.me](https://noctryx.me) · [View my resume](public/P_Venkata_Srinivas_Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/venky1418/)
+[Visit noctryx.me](https://noctryx.me) · [View my resume](public/P_Venkata_Srinivas_Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/venky1814/)
 
 My portfolio takes the form of an RPG character sheet. Pick a class to change which skills and projects appear first, then open a quest to see what I built, the decisions I made, and where to find the code.
 

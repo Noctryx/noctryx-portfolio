@@ -237,7 +237,7 @@ export default function NoctryxPortfolio() {
           </a>
 
           <a
-            href="https://linkedin.com/in/venky1418"
+            href="https://linkedin.com/in/venky1814"
             target="_blank"
             rel="noreferrer"
             className="p-2 text-zinc-400 hover:text-green-400 hover:drop-shadow-[0_0_12px_rgba(34,197,94,0.8)] hover:-translate-y-1 transition text-sm tracking-widest uppercase"
@@ -247,7 +247,7 @@ export default function NoctryxPortfolio() {
 
           <button
             onClick={() =>
-              copyToClipboard("venky14182007@gmail.com", () =>
+              copyToClipboard("venky18142007@gmail.com", () =>
                 addToast("Email copied!"),
               )
             }
@@ -558,7 +558,7 @@ export default function NoctryxPortfolio() {
                   </ArcaneButton>
                   <ArcaneButton
                     as="a"
-                    href="https://linkedin.com/in/venky1418"
+                    href="https://linkedin.com/in/venky1814"
                     target="_blank"
                     rel="noreferrer"
                     size="sm"
@@ -568,7 +568,7 @@ export default function NoctryxPortfolio() {
                   </ArcaneButton>
                   <ArcaneButton
                     as="a"
-                    href="mailto:venky14182007@gmail.com"
+                    href="mailto:venky18142007@gmail.com"
                     size="sm"
                     className="!min-w-[180px]"
                   >

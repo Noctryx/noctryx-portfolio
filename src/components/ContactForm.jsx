@@ -7,8 +7,8 @@ export function ContactForm({ onSuccess }) {
 
   if (!formKey) {
     return (
-      <a className="text-green-400 underline" href="mailto:venky14182007@gmail.com">
-        Email me at venky14182007@gmail.com
+      <a className="text-green-400 underline" href="mailto:venky18142007@gmail.com">
+        Email me at venky18142007@gmail.com
       </a>
     );
   }
