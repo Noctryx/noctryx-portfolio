@@ -1,3 +1,4 @@
+import { BriefcaseBusiness } from "lucide-react";
 import pfp from "./assets/pfp.webp";
 import { useRPGSounds } from "./hooks/useRPGSounds";
 import { ParticleConstellation } from "./components/ParticleConstellation";
@@ -78,6 +79,15 @@ function CursorEffects() {
         transition={{ type: "spring", stiffness: 300, damping: 28 }}
       />
     </>
+  );
+}
+
+function RecruiterLink() {
+  return (
+    <a className="recruiter-shortcut" href="/?mode=recruiter">
+      <BriefcaseBusiness size={15} aria-hidden="true" />
+      Recruiter Mode
+    </a>
   );
 }
 
@@ -212,7 +222,12 @@ export default function NoctryxPortfolio() {
   return (
     <>
       {!introComplete && (
-        <BossIntro onComplete={finishIntro} />
+        <>
+          <div className="fixed top-6 right-6 z-[100000]">
+            <RecruiterLink />
+          </div>
+          <BossIntro onComplete={finishIntro} />
+        </>
       )}
       <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text)] overflow-x-hidden relative px-6 md:px-20 py-20 font-sans scroll-smooth cursor-none">
         <CursorEffects />
@@ -271,12 +286,15 @@ export default function NoctryxPortfolio() {
           <div className="w-[2px] h-20 bg-zinc-700" />
         </div>
 
-        <nav className="fixed top-0 left-0 w-full px-6 md:px-20 py-6 flex justify-between items-center border-b border-zinc-900 bg-black/70 backdrop-blur-xl z-50">
-          <h1 className="text-2xl font-bold tracking-wider text-green-400">
-            NOCTRYX
-          </h1>
+        <nav className="adventure-nav fixed top-0 left-0 w-full px-6 md:px-20 py-6 flex justify-between items-center border-b border-zinc-900 bg-black/70 backdrop-blur-xl z-50">
+          <div className="flex items-center gap-3 lg:gap-6">
+            <h1 className="text-2xl font-bold tracking-wider text-green-400">
+              NOCTRYX
+            </h1>
+            {introComplete && <RecruiterLink />}
+          </div>
 
-          <div className="hidden md:flex gap-8 text-[var(--app-text-muted)]">
+          <div className="hidden md:flex gap-4 lg:gap-8 text-[var(--app-text-muted)]">
             {[
               ["about", "About"],
               ["skills", "Skills"],
