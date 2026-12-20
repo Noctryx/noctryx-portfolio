@@ -58,6 +58,10 @@ Edit [projects.js](src/data/projects.js) to add a quest. Omit the `live` field i
 
 [Skills](src/data/skills.js) and [achievements](src/data/achievements.js) have separate data files. The [leveling system](src/utils/levelingSystem.js) calculates XP and derived stats.
 
+## CivicPulse sandbox
+
+[Try the interactive sandbox](https://noctryx.me/civicpulse/). The separate Vite entry in `civicpulse/` uses fictional reports and an illustrative district map. Priority starts at 10, 30 or 50 points based on severity, plus 5 per confirmation. Reloading clears changes. This demo does not contact Firebase, Gemini, Cloud Run or a municipal service.
+
 ## Maintaining case studies
 
 Each project’s `study.id` matches its WebP poster and silent MP4 walkthrough in `public/cases/`. CivicPulse AI and Engineer360 use local previews with sample data. VenkyOS uses guest mode. The weather walkthrough shows the hosted interface. Add a `details.live` link only when a project has a working public demo.

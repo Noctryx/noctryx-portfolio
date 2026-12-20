@@ -2,6 +2,7 @@ export const PROJECTS = [
   {
     study: {
       id: "civic",
+      sandbox: "/civicpulse/",
       question:
         "How can city teams triage reports that describe the same street hazard in different ways?",
       solution:
@@ -12,7 +13,7 @@ export const PROJECTS = [
         "Firestore",
         "City dashboard",
       ],
-      note: "Local walkthrough with sample data. The hosted demo is unavailable.",
+      note: "Local walkthrough with sample data. Try the interactive sandbox to manage fictional reports without AI or cloud services.",
       alt: "A resident describes a water leak. The dashboard groups sample reports by status and severity.",
     },
     title: "CivicPulse AI",

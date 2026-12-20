@@ -28,6 +28,11 @@ export function CaseStudy({ project, flagship = false, compact = false }) {
             <Code2 size={16} />
             Source code
           </a>
+          {study.sandbox && (
+            <a href={study.sandbox} target="_blank" rel="noreferrer">
+              Try sandbox <ArrowUpRight size={16} />
+            </a>
+          )}
           {details.live && (
             <a href={details.live} target="_blank" rel="noreferrer">
               Live demo <ArrowUpRight size={16} />
