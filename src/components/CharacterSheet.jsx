@@ -1,3 +1,5 @@
+import { academicYear, earned } from "../data/profile";
+import { PROJECTS } from "../data/projects";
 import { motion } from "framer-motion";
 import { CLASSES } from "../utils/rpgData";
 
@@ -91,8 +93,8 @@ export const CharacterSheet = ({ isDark, selectedClass }) => {
               @ Pydah College
             </p>
             <p>
-              <span className="text-green-400">Year:</span> 2nd Year (2024 -
-              2028)
+              <span className="text-green-400">Academic year:</span>{" "}
+              {academicYear}
             </p>
             <p>
               <span className="text-green-400">CGPA:</span> 8.65 / 10
@@ -123,16 +125,16 @@ export const CharacterSheet = ({ isDark, selectedClass }) => {
               AI/ML
             </p>
             <p>
-              <span className="text-green-400">Shipping Status:</span> 3+
-              Projects Deployed
+              <span className="text-green-400">Projects:</span>{" "}
+              {PROJECTS.length} showcased
             </p>
             <p>
               <span className="text-green-400">Experience:</span> 6 Months
               Internship
             </p>
             <p>
-              <span className="text-green-400">Achievements:</span> 5 Major
-              Unlocked
+              <span className="text-green-400">Achievements:</span> {earned}{" "}
+              unlocked
             </p>
           </div>
         </motion.div>

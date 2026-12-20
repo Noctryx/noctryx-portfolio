@@ -4,6 +4,10 @@
 
 My portfolio takes the form of an RPG character sheet. Pick a class to change which skills and projects appear first, then open a quest to see what I built, the decisions I made, and where to find the code.
 
+## Two ways to explore
+
+[Adventure Mode](https://noctryx.me) opens with a skippable intro once per tab session. [Recruiter Mode](https://noctryx.me/?mode=recruiter) opens directly to my résumé, experience and project case studies without game effects. Both modes share the same project data, skill filters and contact form.
+
 ## Quest log
 
 | Project | What it does |
@@ -53,3 +57,9 @@ Alternatively, set `VITE_FORMSPREE_ENDPOINT` to the full form URL. If both setti
 Edit [projects.js](src/data/projects.js) to add a quest. Omit the `live` field if there is no public demo. To feature the project for a particular class, use its exact title in [classes.js](src/data/classes.js).
 
 [Skills](src/data/skills.js) and [achievements](src/data/achievements.js) have separate data files. The [leveling system](src/utils/levelingSystem.js) calculates XP and derived stats.
+
+## Maintaining case studies
+
+Each project’s `study.id` matches its WebP poster and silent MP4 walkthrough in `public/cases/`. CivicPulse AI and Engineer360 use local previews with sample data. VenkyOS uses guest mode. The weather walkthrough shows the hosted interface. Add a `details.live` link only when a project has a working public demo.
+
+Update [profile.js](src/data/profile.js) for experience, education and highlights. The academic year estimate uses June 2025 as the start of enrollment.

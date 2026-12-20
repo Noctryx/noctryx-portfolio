@@ -19,12 +19,13 @@ export function MobileNav({ activeSection, setActiveSection }) {
   };
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
         type="button"
-        size="sm"
-        className="!min-w-[70px] !h-[52px] hover:text-green-400 hover:drop-shadow-[0_0_12px_rgba(34,197,94,0.8)]"
+        aria-label="Toggle navigation"
+        aria-expanded={isOpen}
+        className="!min-w-[30px] !h-[52px] hover:text-green-400 hover:drop-shadow-[0_0_12px_rgba(34,197,94,0.8)]"
       >
         {isOpen ? <X size={24} /> : <Menu size={24} />}
       </button>

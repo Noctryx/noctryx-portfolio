@@ -76,10 +76,9 @@ body {
   color: var(--app-text);
 }
 
-/* Force-hide native cursor globally so the custom cursor is always visible */
-html,
-body,
-* {
+/* Only Adventure Mode supplies a custom cursor */
+.cursor-none,
+.cursor-none * {
   cursor: none !important;
 }
 

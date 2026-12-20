@@ -1,0 +1,317 @@
+.mode-link,
+.case-links a,
+.inventory-v2 button,
+.recruiter form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 15px;
+  border: 1px solid color-mix(in srgb, var(--accent, #4ade80) 40%, transparent);
+  border-radius: 10px;
+  color: var(--accent, #4ade80);
+  line-height: 1.35;
+}
+.mode-link {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mode-link:hover,
+.case-links a:hover,
+.inventory-v2 button:hover,
+.inventory-v2 button[aria-pressed="true"],
+.recruiter form button {
+  background: var(--accent, #4ade80);
+  color: var(--inverse, #081a11);
+}
+.case-study,
+.career,
+.inventory-v2 {
+  --edge: color-mix(in srgb, currentColor 16%, transparent);
+  line-height: 1.6;
+  min-width: 0;
+}
+.case-study,
+.career {
+  padding: clamp(16px, 3vw, 38px);
+  border-radius: 22px;
+  border: 1px solid var(--edge);
+  background: var(--app-bg-alt);
+}
+.case-study {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 26px;
+  align-items: center;
+}
+.case-study.flagship {
+  border-color: var(--accent, #24965d);
+  background:
+    linear-gradient(125deg, #16a34a1c, transparent 60%), var(--app-bg-alt);
+  margin-bottom: 32px;
+}
+.eyebrow,
+.case-stack {
+  font:
+    600 12px/1.6 ui-monospace,
+    monospace;
+  color: var(--accent, #4ade80);
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.case-study h3,
+.career h2,
+.recruiter section h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 10px 0 20px;
+}
+.case-study p,
+.career p,
+.inventory-v2 p,
+.case-study figcaption {
+  color: var(--app-text-muted);
+  margin: 10px 0;
+  font-size: 15px;
+}
+.case-study .case-question,
+.case-study strong {
+  font-weight: 600;
+  color: var(--app-text);
+}
+.case-study .case-stack {
+  font-size: 13px;
+  color: var(--accent, #4ade80);
+}
+.case-study video {
+  width: 100%;
+  aspect-ratio: 1.6;
+  background: #111;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  cursor: auto !important;
+}
+.case-study figcaption {
+  font-size: 13px;
+}
+.case-links,
+.flow,
+.skill-grid > div > div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.case-links {
+  margin-top: 20px;
+}
+.flow-wrap,
+.case-study details {
+  grid-column: 1/-1;
+}
+.flow {
+  margin-top: 10px;
+  align-items: center;
+}
+.flow li {
+  font-size: 14px;
+}
+.flow li + li:before {
+  content: "→";
+  color: var(--accent, #4ade80);
+  margin-right: 10px;
+}
+.case-study summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent, #4ade80);
+}
+.case-study ul {
+  list-style: disc;
+  padding: 12px 20px;
+  columns: 2;
+  font-size: 14px;
+}
+.career li {
+  border-top: 1px solid var(--edge);
+  padding: 22px 0;
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 10px;
+}
+.career li span {
+  color: var(--accent, #4ade80);
+  font:
+    600 14px/1.7 ui-monospace,
+    monospace;
+}
+.career h3,
+.inventory-v2 h3 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.career p {
+  margin: 5px 0;
+}
+.highlights,
+.skill-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--edge);
+  padding-top: 22px;
+}
+.skill-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+.skill-grid h3 {
+  margin-bottom: 12px;
+}
+.inventory-v2 aside {
+  margin-top: 24px;
+  border-left: 3px solid var(--accent, #4ade80);
+  padding: 12px 18px;
+  background: #22c55e0a;
+}
+.inventory-v2 aside div {
+  margin: 10px 0;
+}
+.inventory-v2 aside a,
+.recruiter section > p a {
+  color: var(--accent, #4ade80);
+  text-decoration: underline;
+}
+section[id] {
+  scroll-margin-top: 90px;
+}
+.recruiter {
+  --accent: #06644c;
+  --inverse: white;
+  --app-text: #142b27;
+  --app-text-muted: #425853;
+  --app-bg-alt: #fff;
+  --app-surface: #fff;
+  --app-placeholder: #546762;
+  --app-border: #afc3bd;
+  background: #f6f8f5;
+  color: var(--app-text);
+  color-scheme: light;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+}
+.recruiter :is(main, nav > div) {
+  max-width: 1160px;
+  margin: auto;
+  padding: 0 clamp(18px, 4vw, 48px);
+}
+.recruiter nav {
+  background: #f6f8f5f7;
+  border-bottom: 1px solid #cedbd6;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.recruiter nav > div,
+.recruit-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 74px;
+  font-size: 14px;
+}
+.wordmark {
+  letter-spacing: 0.14em;
+  font-weight: 850;
+}
+.recruiter header {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: center;
+  gap: 36px;
+  padding: clamp(44px, 7vw, 100px) 0;
+}
+.recruiter header img {
+  width: 100%;
+  border-radius: 18px;
+  background: #d7ece1;
+}
+.recruiter h1 {
+  font-size: clamp(34px, 5vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  margin: 16px 0 22px;
+  font-weight: 750;
+}
+.recruiter header p {
+  max-width: 55ch;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--app-text-muted);
+}
+.recruiter header .case-links a:first-child {
+  background: var(--accent);
+  color: white;
+}
+.recruiter section {
+  padding: 32px 0;
+}
+.recruiter .case-study {
+  margin: 22px 0;
+}
+.recruiter form {
+  max-width: 740px;
+  margin: 26px 0;
+}
+.recruiter form a,
+.recruiter #contact > a {
+  color: var(--accent);
+}
+.recruiter form button:disabled {
+  opacity: 0.65;
+}
+.recruiter nav a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .recruit-links {
+    display: none;
+  }
+  .recruiter header,
+  .case-study,
+  .highlights,
+  .career li,
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+  .recruiter header img {
+    display: none;
+  }
+  .case-study ul {
+    columns: 1;
+  }
+  .recruiter nav > div {
+    gap: 6px;
+  }
+  .mode-link {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .case-study {
+    gap: 14px;
+  }
+  .flow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .flow li + li:before {
+    content: "↓";
+  }
+}

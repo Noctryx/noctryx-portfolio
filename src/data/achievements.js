@@ -10,7 +10,7 @@ export const ACHIEVEMENTS = [
   {
     id: "hackathon_winner",
     title: "Quest Conqueror",
-    description: "3rd Prize at College Level Hackathon",
+    description: "College hackathon award • CODESTORMS S-2",
     icon: "🏆",
     earned: true,
     xp: 180,
