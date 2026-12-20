@@ -7,11 +7,9 @@ export function ContactForm({ onSuccess }) {
 
   if (!formKey) {
     return (
-      <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-200">
-        Set <span className="font-semibold">VITE_FORMSPREE_FORM_ID</span> or
-        <span className="font-semibold"> VITE_FORMSPREE_ENDPOINT</span> to
-        enable the contact form.
-      </div>
+      <a className="text-green-400 underline" href="mailto:venky14182007@gmail.com">
+        Email me at venky14182007@gmail.com
+      </a>
     );
   }
 

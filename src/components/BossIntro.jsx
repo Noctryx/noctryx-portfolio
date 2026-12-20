@@ -78,7 +78,7 @@ export function BossIntro({ onComplete }) {
   }, []);
 
   useEffect(() => {
-    const handleKey = (e) => {
+    const handleKey = () => {
       if (skippable) finish();
     };
     window.addEventListener("keydown", handleKey);

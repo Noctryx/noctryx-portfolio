@@ -1,7 +1,6 @@
 import { RadarChart } from "./RadarChart";
 import { motion } from "framer-motion";
 import { CLASSES } from "../data/classes";
-import { STAT_DESCRIPTIONS } from "../utils/rpgData";
 import { getBaseStats, calculateDerivedStats } from "../utils/levelingSystem";
 import {
   calculateLevelFromXP,
@@ -20,13 +19,6 @@ export const StatsCard = ({
   const derivedStats = calculateDerivedStats(baseStats, levelData.level);
   const progress = getProgressToNextLevel(resolvedXP);
   const classInfo = CLASSES[selectedClass] ?? CLASSES.GENERALIST;
-
-  const stats = [
-    { key: "strength", value: derivedStats.strength },
-    { key: "intelligence", value: derivedStats.intelligence },
-    { key: "dexterity", value: derivedStats.dexterity },
-    { key: "constitution", value: derivedStats.constitution },
-  ];
 
   return (
     <motion.div

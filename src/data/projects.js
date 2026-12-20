@@ -133,7 +133,6 @@ export const PROJECTS = [
         "Glassmorphism analytics dashboard",
       ],
       github: "https://github.com/Noctryx/Engineer360.git",
-      live: "#",
     },
   },
   {

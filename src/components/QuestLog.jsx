@@ -346,14 +346,16 @@ const QuestCard = ({
                 >
                   View Code
                 </a>
-                <a
-                  href={quest.details?.live}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs px-4 py-2 rounded-lg bg-zinc-700/40 text-[var(--app-text)] hover:bg-zinc-700/60 transition"
-                >
-                  Live Demo
-                </a>
+                {quest.details?.live && (
+                  <a
+                    href={quest.details?.live}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs px-4 py-2 rounded-lg bg-zinc-700/40 text-[var(--app-text)] hover:bg-zinc-700/60 transition"
+                  >
+                    Live Demo
+                  </a>
+                )}
               </div>
             </div>
           </motion.div>

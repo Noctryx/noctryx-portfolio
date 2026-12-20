@@ -150,7 +150,6 @@ export function ParticleConstellation({ mousePosition }) {
       }
 
       // Draw mouse proximity burst — rune ring around cursor
-      const mouseDist = 0;
       ctx.beginPath();
       ctx.arc(mouse.x, mouse.y, MOUSE_REPEL_RADIUS * 0.4, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${LINE_COLOR}, 0.06)`;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const STATS = [
@@ -60,7 +60,7 @@ function buildPolygonPath(values, maxVal = 10) {
   );
 }
 
-function useAnimatedPath(targetValues, maxVal = 10) {
+function useAnimatedPath(targetValues) {
   const [currentValues, setCurrentValues] = useState(targetValues);
   const prevRef = useRef(targetValues);
   const frameRef = useRef(null);
@@ -83,12 +83,11 @@ function useAnimatedPath(targetValues, maxVal = 10) {
           ? 4 * progress * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 3) / 2;
 
-      setCurrentValues(from.map((f, i) => f + (to[i] - f) * eased));
+      prevRef.current = from.map((f, i) => f + (to[i] - f) * eased);
+      setCurrentValues(prevRef.current);
 
       if (progress < 1) {
         frameRef.current = requestAnimationFrame(animate);
-      } else {
-        prevRef.current = to;
       }
     };
 
@@ -102,7 +101,10 @@ function useAnimatedPath(targetValues, maxVal = 10) {
 }
 
 export function RadarChart({ stats, level }) {
-  const statValues = STATS.map((s) => Math.min(10, stats[s.key] ?? 0));
+  const statValues = useMemo(
+    () => STATS.map((s) => Math.min(10, stats[s.key] ?? 0)),
+    [stats],
+  );
   const animatedValues = useAnimatedPath(statValues);
   const [hovered, setHovered] = useState(null);
 

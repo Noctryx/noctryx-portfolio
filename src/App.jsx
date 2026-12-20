@@ -1,4 +1,4 @@
-import pfp from "./assets/pfp.png";
+import pfp from "./assets/pfp.webp";
 import { useRPGSounds } from "./hooks/useRPGSounds";
 import { ParticleConstellation } from "./components/ParticleConstellation";
 import { BossIntro } from "./components/BossIntro";
@@ -28,13 +28,64 @@ import { FiGithub, FiLinkedin, FiMail, FiInstagram } from "react-icons/fi";
 
 import inventoryIcon from "./assets/inventory-backpack.svg";
 
+function CursorEffects() {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
+
+  useEffect(() => {
+    const handleMouseMove = (event) => {
+      setMousePosition({ x: event.clientX, y: event.clientY });
+    };
+
+    const selector = 'a, button, input, textarea, select, [role="button"]';
+    const handleHoverOver = (e) => {
+      const el =
+        e.target && e.target.closest ? e.target.closest(selector) : null;
+      setIsHoveringInteractive(Boolean(el));
+    };
+    const handleHoverOut = () => {
+      setIsHoveringInteractive(false);
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseover", handleHoverOver);
+    window.addEventListener("mouseout", handleHoverOut);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseover", handleHoverOver);
+      window.removeEventListener("mouseout", handleHoverOut);
+    };
+  }, []);
+
+  return (
+    <>
+      <ParticleConstellation mousePosition={mousePosition} />
+      <motion.div
+        className="fixed top-0 left-0 w-36 h-36 rounded-full bg-green-400/8 blur-[60px] pointer-events-none z-0"
+        animate={{ x: mousePosition.x - 72, y: mousePosition.y - 72 }}
+        transition={{ type: "spring", stiffness: 35, damping: 25, mass: 0.8 }}
+      />
+
+      {/* Custom cursor circle */}
+      <motion.div
+        className="fixed top-0 left-0 w-2 h-2 md:w-3 md:h-3 rounded-full border border-green-400/90 bg-transparent pointer-events-none z-[99999]"
+        animate={{
+          x: mousePosition.x - 6,
+          y: mousePosition.y - 6,
+          scale: isHoveringInteractive ? 3.2 : 1,
+        }}
+        transition={{ type: "spring", stiffness: 300, damping: 28 }}
+      />
+    </>
+  );
+}
+
 export default function NoctryxPortfolio() {
   const { isDark } = useTheme();
   const { playClassSwitch, playQuestOpen, playSkillSelect, playSkillDeselect } =
     useRPGSounds();
   const [activeSection, setActiveSection] = useState("about");
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [selectedClass, setSelectedClass] = useState("GENERALIST");
   const [selectedSkill, setSelectedSkill] = useState(null);
@@ -140,32 +191,6 @@ export default function NoctryxPortfolio() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    const handleMouseMove = (event) => {
-      setMousePosition({ x: event.clientX, y: event.clientY });
-    };
-
-    const selector = 'a, button, input, textarea, select, [role="button"]';
-    const handleHoverOver = (e) => {
-      const el =
-        e.target && e.target.closest ? e.target.closest(selector) : null;
-      setIsHoveringInteractive(Boolean(el));
-    };
-    const handleHoverOut = () => {
-      setIsHoveringInteractive(false);
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseover", handleHoverOver);
-    window.addEventListener("mouseout", handleHoverOut);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseover", handleHoverOver);
-      window.removeEventListener("mouseout", handleHoverOut);
-    };
-  }, []);
-
   const traits = [
     {
       title: "Steadfast Resolve",
@@ -187,23 +212,7 @@ export default function NoctryxPortfolio() {
         <BossIntro onComplete={() => setIntroComplete(true)} />
       )}
       <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text)] overflow-x-hidden relative px-6 md:px-20 py-20 font-sans scroll-smooth cursor-none">
-        <ParticleConstellation mousePosition={mousePosition} />
-        <motion.div
-          className="fixed top-0 left-0 w-36 h-36 rounded-full bg-green-400/8 blur-[60px] pointer-events-none z-0"
-          animate={{ x: mousePosition.x - 72, y: mousePosition.y - 72 }}
-          transition={{ type: "spring", stiffness: 35, damping: 25, mass: 0.8 }}
-        />
-
-        {/* Custom cursor circle */}
-        <motion.div
-          className="fixed top-0 left-0 w-2 h-2 md:w-3 md:h-3 rounded-full border border-green-400/90 bg-transparent pointer-events-none z-[99999]"
-          animate={{
-            x: mousePosition.x - 6,
-            y: mousePosition.y - 6,
-            scale: isHoveringInteractive ? 3.2 : 1,
-          }}
-          transition={{ type: "spring", stiffness: 300, damping: 28 }}
-        />
+        <CursorEffects />
 
         <div className="absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.14),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_30%)]" />
 
@@ -343,14 +352,15 @@ export default function NoctryxPortfolio() {
 
             <div
               className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/90 shadow-[0_0_30px_rgba(34,197,94,0.12)] aspect-[16/10]"
-              role="img"
-              aria-label="Portrait placeholder for profile photo"
             >
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,197,94,0.16),transparent_45%),linear-gradient(135deg,rgba(9,9,11,0.95),rgba(24,24,27,0.92))]" />
               <div className="relative z-10 flex h-full flex-col items-center justify-center text-center px-6">
                 <img
                   src={pfp}
-                  alt="Profile"
+                  alt="Portrait of P. Venkata Srinivas"
+                  width={1440}
+                  height={810}
+                  fetchPriority="high"
                   className="rounded-2xl max-h-full"
                 />
               </div>
