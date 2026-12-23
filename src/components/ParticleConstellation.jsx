@@ -45,6 +45,8 @@ export function ParticleConstellation({ pointer }) {
     let lastTime = 0;
     let phase = 0;
     let resizeFrame = 0;
+    let scrollIdleTimer = 0;
+    let scrolling = false;
     let width = 0;
     let height = 0;
     const modestDevice =
@@ -71,7 +73,7 @@ export function ParticleConstellation({ pointer }) {
     }
 
     function draw(now) {
-      if (document.hidden) {
+      if (document.hidden || scrolling) {
         frame = 0;
         return;
       }
@@ -148,19 +150,36 @@ export function ParticleConstellation({ pointer }) {
         cancelAnimationFrame(frame);
         frame = 0;
         lastTime = 0;
-      } else if (!frame) {
+      } else if (!frame && !scrolling) {
         lastTime = 0;
         frame = requestAnimationFrame(draw);
       }
     }
 
+    // Scrolling content takes priority over ambient motion. Keep the last
+    // constellation frame in place and resume when the visitor stops scrolling.
+    function onScroll() {
+      scrolling = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+      clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = window.setTimeout(() => {
+        scrolling = false;
+        onVisibility();
+      }, 140);
+    }
+
     resize();
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", scheduleResize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     onVisibility();
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(resizeFrame);
+      clearTimeout(scrollIdleTimer);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", scheduleResize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
