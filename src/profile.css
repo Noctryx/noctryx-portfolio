@@ -204,8 +204,7 @@ section[id] {
   padding: 0 clamp(18px, 4vw, 48px);
 }
 .recruiter nav {
-  background: rgb(0 0 0 / 78%);
-  backdrop-filter: blur(20px);
+  background: rgb(0 0 0 / 96%);
   border-bottom: 1px solid var(--app-border);
   position: sticky;
   top: 0;
@@ -277,9 +276,27 @@ section[id] {
   text-decoration: underline;
 }
 @media (max-width: 800px) {
-  .recruit-links {
-    display: none;
+  .recruiter section[id] { scroll-margin-top: 124px; }
+  .recruiter nav > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 12px;
+    padding-top: 10px;
   }
+  .recruiter nav .mode-link { grid-column: 2; grid-row: 1; }
+  .recruit-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 20px;
+    min-width: 0;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .recruit-links a { padding-block: 10px; }
   .recruiter header,
   .case-study,
   .highlights,
@@ -312,3 +329,6 @@ section[id] {
     content: "↓";
   }
 }
+
+.recruiter main[id] { scroll-margin-top: 90px; }
+@media (max-width: 800px) { .recruiter main[id] { scroll-margin-top: 124px; } }

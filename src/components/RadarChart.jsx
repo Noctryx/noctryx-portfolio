@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const STATS = [
@@ -60,52 +60,10 @@ function buildPolygonPath(values, maxVal = 10) {
   );
 }
 
-function useAnimatedPath(targetValues) {
-  const [currentValues, setCurrentValues] = useState(targetValues);
-  const prevRef = useRef(targetValues);
-  const frameRef = useRef(null);
-  const startRef = useRef(null);
-  const DURATION = 600;
-
-  useEffect(() => {
-    const from = prevRef.current;
-    const to = targetValues;
-    if (from.every((v, i) => v === to[i])) return;
-
-    if (frameRef.current) cancelAnimationFrame(frameRef.current);
-    startRef.current = null;
-
-    const animate = (ts) => {
-      if (!startRef.current) startRef.current = ts;
-      const progress = Math.min((ts - startRef.current) / DURATION, 1);
-      const eased =
-        progress < 0.5
-          ? 4 * progress * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-      prevRef.current = from.map((f, i) => f + (to[i] - f) * eased);
-      setCurrentValues(prevRef.current);
-
-      if (progress < 1) {
-        frameRef.current = requestAnimationFrame(animate);
-      }
-    };
-
-    frameRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
-    };
-  }, [targetValues]);
-
-  return currentValues;
-}
-
 export function RadarChart({ stats, level }) {
-  const statValues = useMemo(
-    () => STATS.map((s) => Math.min(10, stats[s.key] ?? 0)),
-    [stats],
-  );
-  const animatedValues = useAnimatedPath(statValues);
+  // A class selection should update the data immediately, not render the whole
+  // offscreen chart 60 times per second for an intermediate score.
+  const animatedValues = STATS.map((stat) => Math.min(10, stats[stat.key] ?? 0));
   const [hovered, setHovered] = useState(null);
 
   const dataPath = buildPolygonPath(animatedValues);
@@ -295,9 +253,9 @@ export function RadarChart({ stats, level }) {
               {/* Mini bar */}
               <div className="mt-2 h-[2px] rounded-full bg-zinc-800 overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all duration-500"
+                  className="h-full w-full origin-left rounded-full transition-transform duration-300"
                   style={{
-                    width: `${(val / 10) * 100}%`,
+                    transform: `scaleX(${val / 10})`,
                     background: stat.color,
                   }}
                 />

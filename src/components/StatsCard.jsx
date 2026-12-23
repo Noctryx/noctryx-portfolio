@@ -22,10 +22,10 @@ export const StatsCard = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0.9, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.3 }}
       className={`rounded-3xl p-8 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"
@@ -71,11 +71,11 @@ export const StatsCard = ({
         } overflow-hidden`}
       >
         <motion.div
-          initial={{ width: 0 }}
-          whileInView={{ width: `${progress}%` }}
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: progress / 100 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-          className="h-full bg-gradient-to-r from-green-400 to-emerald-400 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="h-full w-full origin-left bg-gradient-to-r from-green-400 to-emerald-400 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
         />
       </div>
 
@@ -84,7 +84,7 @@ export const StatsCard = ({
       </div>
       {/* Overall Power Summary */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0.9, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ delay: 0.4 }}

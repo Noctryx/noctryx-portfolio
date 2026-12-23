@@ -8,10 +8,10 @@ export const CharacterSheet = ({ isDark, selectedClass }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0.9, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.3 }}
       className={`rounded-3xl p-8 md:p-10 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"

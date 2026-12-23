@@ -21,11 +21,9 @@ function SkillBar({
   skill,
   detail,
   isActive,
-  isHovered,
   onClick,
-  onMouseEnter,
-  onMouseLeave,
 }) {
+  const [isHovered, setHovered] = useState(false);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const { bar, glow } = getProficiencyColor(detail.proficiency);
@@ -36,8 +34,11 @@ function SkillBar({
       <button
         type="button"
         onClick={onClick}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
+        aria-pressed={isActive}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setHovered(true)}
+        onBlur={() => setHovered(false)}
         className={`w-full rounded-2xl border px-3 pt-2 pb-3 text-left transition ${
           isActive
             ? "border-green-400 bg-green-400/10 text-green-300"
@@ -66,14 +67,13 @@ function SkillBar({
         {/* XP bar */}
         <div className="relative h-[3px] rounded-full overflow-hidden bg-white/8">
           <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: inView ? `${level}%` : 0 }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: inView ? level / 100 : 0 }}
             transition={{
-              duration: 1.1,
-              ease: [0.34, 1.56, 0.64, 1],
-              delay: 0.1,
+              duration: 0.45,
+              ease: "easeOut",
             }}
-            className="absolute inset-y-0 left-0 rounded-full"
+            className="absolute inset-y-0 left-0 w-full origin-left rounded-full"
             style={{ background: bar }}
           />
           {/* Shimmer on fill */}
@@ -90,21 +90,11 @@ function SkillBar({
           )}
         </div>
 
-        {/* Level % — only visible on hover */}
-        <AnimatePresence>
-          {isHovered && (
-            <motion.p
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.15 }}
-              className="text-[9px] uppercase tracking-widest mt-1 overflow-hidden"
-              style={{ color: bar }}
-            >
-              Level {level}%
-            </motion.p>
-          )}
-        </AnimatePresence>
+        {/* Keep the row height stable when the pointer moves between skills. */}
+        <p className="text-[9px] uppercase tracking-widest mt-1"
+          style={{ color: bar, opacity: isHovered || isActive ? 1 : 0 }}>
+          Level {level}%
+        </p>
       </button>
 
       {/* Hover tooltip */}
@@ -115,7 +105,7 @@ function SkillBar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.15 }}
-            className="pointer-events-none absolute left-0 top-full z-20 mt-2 w-64 rounded-2xl border border-green-400/30 bg-zinc-950/95 p-4 text-xs shadow-2xl backdrop-blur-xl"
+            className="skill-tooltip pointer-events-none absolute left-0 top-full z-20 mt-2 w-64 rounded-2xl border border-green-400/30 bg-zinc-950/95 p-4 text-xs shadow-2xl backdrop-blur-xl"
           >
             <div className="flex items-center justify-between mb-2">
               <p className="font-semibold" style={{ color: bar }}>
@@ -151,7 +141,6 @@ export function SkillFilter({
   onSelectSkill,
   selectedClass,
 }) {
-  const [hoveredSkill, setHoveredSkill] = useState(null);
 
   return (
     <div className="w-full">
@@ -161,7 +150,7 @@ export function SkillFilter({
             Skill Inventory
           </p>
           <p className="text-sm text-[var(--app-text-muted)]">
-            Hover for usage notes · click to filter the quest log
+            Select a skill to filter the quest log · hover or focus for usage notes
           </p>
           {selectedClass?.name && (
             <p className="text-xs uppercase tracking-widest text-zinc-500 mt-2">
@@ -199,10 +188,10 @@ export function SkillFilter({
           </p>
           <div className="h-[2px] rounded-full bg-white/10 overflow-hidden">
             <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${SKILL_DETAILS[selectedSkill].level}%` }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="h-full rounded-full bg-green-400"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: SKILL_DETAILS[selectedSkill].level / 100 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="h-full w-full origin-left rounded-full bg-green-400"
             />
           </div>
           <p className="text-xs uppercase tracking-widest text-zinc-400 mt-2">
@@ -212,7 +201,7 @@ export function SkillFilter({
       )}
 
       {/* Skill group cards */}
-      <div className="grid md:grid-cols-4 gap-6">
+      <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
         {skills.map((group, groupIdx) => (
           <motion.div
             key={group.key}
@@ -236,12 +225,9 @@ export function SkillFilter({
                     skill={skill}
                     detail={detail}
                     isActive={selectedSkill === skill}
-                    isHovered={hoveredSkill === skill}
                     onClick={() =>
                       onSelectSkill(selectedSkill === skill ? null : skill)
                     }
-                    onMouseEnter={() => setHoveredSkill(skill)}
-                    onMouseLeave={() => setHoveredSkill(null)}
                   />
                 );
               })}

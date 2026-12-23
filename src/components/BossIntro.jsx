@@ -1,6 +1,6 @@
 import { earned, skillCount } from "../data/profile";
 import { ACHIEVEMENTS } from "../data/achievements";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const BOOT_LINES = [
@@ -9,51 +9,49 @@ const BOOT_LINES = [
     delay: 0,
     color: "text-zinc-500",
   },
-  { text: "> LOADING ADVENTURER DATA...", delay: 600, color: "text-zinc-500" },
+  { text: "> LOADING ADVENTURER DATA...", delay: 90, color: "text-zinc-500" },
   {
     text: "> CLASS: GENERALIST DETECTED",
-    delay: 1300,
+    delay: 180,
     color: "text-green-400",
   },
-  { text: `> SKILLS: ${skillCount} UNLOCKED`, delay: 1900, color: "text-green-400" },
+  { text: `> SKILLS: ${skillCount} UNLOCKED`, delay: 270, color: "text-green-400" },
   {
     text: `> ACHIEVEMENTS: ${earned} / ${ACHIEVEMENTS.length} EARNED`,
-    delay: 2500,
+    delay: 360,
     color: "text-green-400",
   },
   {
     text: "> XP THRESHOLD: ████████████ EXCEEDED",
-    delay: 3100,
+    delay: 450,
     color: "text-amber-400",
   },
   {
     text: "> WARNING: HIGH-LEVEL ADVENTURER DETECTED",
-    delay: 3900,
+    delay: 540,
     color: "text-red-400",
   },
-  { text: "> LOADING PORTFOLIO...", delay: 4700, color: "text-zinc-400" },
+  { text: "> LOADING PORTFOLIO...", delay: 630, color: "text-zinc-400" },
 ];
 
-const HERO_APPEAR_DELAY = 5400;
-const SKIP_ENABLE_DELAY = 800;
+const HERO_APPEAR_DELAY = 720;
+const BOOT_END = 1500;
 
 export function BossIntro({ onComplete }) {
   const [visibleLines, setVisibleLines] = useState([]);
   const [showHero, setShowHero] = useState(false);
-  const [skippable, setSkippable] = useState(false);
   const [exiting, setExiting] = useState(false);
-  const [scanline, setScanline] = useState(0);
+  const finished = useRef(false);
+  const exitTimer = useRef(0);
 
   const finish = useCallback(() => {
-    if (exiting) return;
+    if (finished.current) return;
+    finished.current = true;
     setExiting(true);
-    setTimeout(() => onComplete(), 700);
-  }, [exiting, onComplete]);
+    exitTimer.current = window.setTimeout(onComplete, 220);
+  }, [onComplete]);
 
-  useEffect(() => {
-    const skipTimer = setTimeout(() => setSkippable(true), SKIP_ENABLE_DELAY);
-    return () => clearTimeout(skipTimer);
-  }, []);
+  useEffect(() => () => clearTimeout(exitTimer.current), []);
 
   useEffect(() => {
     const timers = BOOT_LINES.map((line, idx) =>
@@ -63,7 +61,7 @@ export function BossIntro({ onComplete }) {
     );
 
     const heroTimer = setTimeout(() => setShowHero(true), HERO_APPEAR_DELAY);
-    const autoFinish = setTimeout(() => finish(), HERO_APPEAR_DELAY + 2200);
+    const autoFinish = setTimeout(() => finish(), BOOT_END);
 
     return () => {
       timers.forEach(clearTimeout);
@@ -73,19 +71,16 @@ export function BossIntro({ onComplete }) {
   }, [finish]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setScanline((prev) => (prev + 1) % 100);
-    }, 16);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const handleKey = () => {
-      if (skippable) finish();
+    const handleKey = (event) => {
+      if (event.key === "Escape") finish();
     };
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [skippable, finish]);
+    window.addEventListener("wheel", finish, { passive: true, once: true });
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      window.removeEventListener("wheel", finish);
+    };
+  }, [finish]);
 
   return (
     <AnimatePresence>
@@ -93,19 +88,13 @@ export function BossIntro({ onComplete }) {
         <motion.div
           key="boss-intro"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.6, ease: "easeIn" }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
           className="fixed inset-0 z-[99999] flex flex-col items-center justify-center overflow-hidden"
           style={{ background: "#000000" }}
-          onClick={() => skippable && finish()}
+          onClick={finish}
         >
-          {/* Scanline overlay */}
-          <div
-            className="pointer-events-none absolute inset-0 z-10"
-            style={{
-              background: `linear-gradient(transparent ${scanline}%, rgba(34,197,94,0.015) ${scanline}%, rgba(34,197,94,0.015) ${scanline + 2}%, transparent ${scanline + 2}%)`,
-            }}
-          />
+          <div className="boot-scanline" aria-hidden="true" />
 
           {/* Vignette */}
           <div
@@ -146,10 +135,10 @@ export function BossIntro({ onComplete }) {
                     <motion.div
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      transition={{ duration: 0.12, ease: "easeOut" }}
                       className={`leading-relaxed ${line.color}`}
                     >
-                      <TypingLine text={line.text} />
+                      {line.text}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -171,7 +160,7 @@ export function BossIntro({ onComplete }) {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: "easeOut" }}
+                  transition={{ duration: 0.24, ease: "easeOut" }}
                   className="mt-10 border-t border-green-400/20 pt-8"
                 >
                   <p className="text-[10px] uppercase tracking-[0.5em] text-green-400/60 mb-3 font-mono">
@@ -187,45 +176,20 @@ export function BossIntro({ onComplete }) {
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: 1.2, ease: "easeOut", delay: 0.3 }}
+                    transition={{ duration: 0.4, ease: "easeOut" }}
                     className="mt-6 h-[2px] bg-gradient-to-r from-green-400 via-emerald-400 to-transparent origin-left"
                   />
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* Skip hint */}
-            <AnimatePresence>
-              {skippable && !showHero && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="mt-8 text-[10px] uppercase tracking-[0.4em] text-zinc-600 font-mono text-center"
-                >
-                  Press any key or click to skip
-                </motion.p>
-              )}
-            </AnimatePresence>
+            <button type="button" onClick={finish}
+              className="mt-6 rounded-lg border border-green-400/40 px-4 py-2 text-sm font-mono text-green-300 hover:bg-green-400/10">
+              Skip intro ↗
+            </button>
           </div>
         </motion.div>
       )}
     </AnimatePresence>
   );
-}
-
-function TypingLine({ text }) {
-  const [displayed, setDisplayed] = useState("");
-
-  useEffect(() => {
-    let i = 0;
-    const interval = setInterval(() => {
-      i++;
-      setDisplayed(text.slice(0, i));
-      if (i >= text.length) clearInterval(interval);
-    }, 18);
-    return () => clearInterval(interval);
-  }, [text]);
-
-  return <span>{displayed}</span>;
 }

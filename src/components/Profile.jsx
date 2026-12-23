@@ -39,6 +39,7 @@ export default function Recruiter() {
   const projects = PROJECTS.filter((p) => !skill || p.skills.includes(skill));
   return (
     <div className="recruiter">
+      <a className="skip-content" href="#top">Skip to résumé and experience</a>
       <nav>
         <div>
           <a href="#top" className="wordmark">
@@ -56,7 +57,7 @@ export default function Recruiter() {
           </a>
         </div>
       </nav>
-      <main id="top">
+      <main id="top" tabIndex={-1}>
         <header>
           <div>
             <span className="eyebrow">Full-stack developer · Applied AI</span>
@@ -76,7 +77,7 @@ export default function Recruiter() {
               <a href={"mailto:" + email}>Email me</a>
             </div>
           </div>
-          <img alt="Venkata Srinivas Pallerumudi" src={portrait} />
+          <img alt="Venkata Srinivas Pallerumudi" src={portrait} width={1440} height={810} decoding="async" fetchPriority="high" />
         </header>
         <section id="experience">
           <Timeline />

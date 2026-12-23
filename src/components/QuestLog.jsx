@@ -32,10 +32,10 @@ export const QuestLog = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0.9, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.3 }}
       className={`rounded-3xl p-8 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"
@@ -146,7 +146,7 @@ export const QuestLog = ({
       )}
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0.9, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ delay: 0.5 }}
@@ -207,10 +207,10 @@ const QuestCard = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
+      initial={{ opacity: 0.9, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ delay }}
+      transition={{ delay: Math.min(delay, 0.12), duration: 0.25 }}
       className={`rounded-2xl border overflow-hidden cursor-pointer transition ${
         isDark
           ? "bg-zinc-800/40 border-zinc-700/50 hover:border-green-400/50 hover:shadow-[0_0_15px_rgba(34,197,94,0.2)]"
@@ -233,8 +233,8 @@ const QuestCard = ({
         <div className="flex items-start gap-4">
           <div className="text-3xl flex-shrink-0">{questTypeIcon}</div>
 
-          <div className="flex-1">
-            <div className="flex items-start justify-between gap-4 mb-2">
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 mb-2">
               <div>
                 <h5 className="text-lg font-bold text-[var(--app-text)]">
                   {quest.title}
@@ -249,32 +249,13 @@ const QuestCard = ({
               </div>
 
               <div className="flex-shrink-0 text-right">
-                <motion.div
-                  animate={{
-                    boxShadow:
-                      quest.difficulty === "LEGENDARY"
-                        ? [
-                            "0 0 0px rgba(249,115,22,0)",
-                            "0 0 12px rgba(249,115,22,0.7)",
-                            "0 0 0px rgba(249,115,22,0)",
-                          ]
-                        : [
-                            "0 0 0px rgba(6,182,212,0)",
-                            "0 0 12px rgba(6,182,212,0.7)",
-                            "0 0 0px rgba(6,182,212,0)",
-                          ],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
+                <div
                   className={`inline-block px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide text-white bg-gradient-to-r ${
                     difficultyColors[quest.difficulty]
                   }`}
                 >
                   {quest.difficulty}
-                </motion.div>
+                </div>
               </div>
             </div>
 
@@ -313,10 +294,10 @@ const QuestCard = ({
       <AnimatePresence>
         {isExpanded && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className={`border-t overflow-hidden ${
               isDark ? "border-zinc-700/50" : "border-gray-200/50"
             }`}
