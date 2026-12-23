@@ -48,55 +48,23 @@ function shouldSkipIntro() {
   catch { return false; }
 }
 
-// The actual cursor position is updated through MotionValues, not React state.
-// Keep the native I-beam, media controls and accessible cursor on native inputs.
-function CursorEffects() {
+// Cursor art is browser-native CSS. Only the ambient particle field needs
+// the pointer position, and the ref never causes a React re-render.
+function AdventureParticles() {
   const pointer = useRef({ x: 0, y: 0, active: false });
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const opacity = useMotionValue(0);
-  const ringRef = useRef(null);
 
   useEffect(() => {
     const layout = document.querySelector(".adventure-layout");
-    let mode = "native";
-    let previousTarget = null;
-    let ownsPointer = false;
-    const nativeSelector = "input, textarea, select, [contenteditable], video, iframe, [data-native-cursor]";
-    const interactiveSelector = 'a, button, summary, [role="button"], [role="link"]';
-    const setMode = (next) => {
-      if (next === mode) return;
-      mode = next;
-      // Keep the root's cursor styling stable; native form controls override it
-      // in CSS. Only show/hide the small decorative overlay on target changes.
-      pointer.current.active = next !== "native";
-      opacity.set(next === "native" ? 0 : 1);
-      ringRef.current?.style.setProperty("--ring-scale", next === "interactive" ? "2.6" : "1");
-    };
+    const leave = () => { pointer.current.active = false; };
     const move = (event) => {
-      if (event.pointerType === "touch") { leave(); return; }
+      const target = event.target;
       pointer.current.x = event.clientX;
       pointer.current.y = event.clientY;
-      x.set(event.clientX);
-      y.set(event.clientY);
-      const target = event.target instanceof Element ? event.target : null;
-      const inLayout = Boolean(target && layout?.contains(target));
-      if (inLayout !== ownsPointer) {
-        ownsPointer = inLayout;
-        layout?.classList.toggle("has-rpg-cursor", inLayout);
-      }
-      if (target !== previousTarget || mode === "native") {
-        previousTarget = target;
-        if (!inLayout || target.closest(nativeSelector))
-          setMode("native");
-        else setMode(target.closest(interactiveSelector) ? "interactive" : "normal");
-      }
-    };
-    const leave = () => {
-      previousTarget = null;
-      ownsPointer = false;
-      layout?.classList.remove("has-rpg-cursor");
-      setMode("native");
+      pointer.current.active =
+        event.pointerType !== "touch" &&
+        target instanceof Element &&
+        Boolean(layout?.contains(target)) &&
+        !target.closest("input, textarea, select, [contenteditable], video, iframe, [data-native-cursor]");
     };
     const keyboard = (event) => { if (event.key === "Tab") leave(); };
     window.addEventListener("pointermove", move, { passive: true });
@@ -112,17 +80,9 @@ function CursorEffects() {
       window.removeEventListener("blur", leave);
       document.removeEventListener("visibilitychange", leave);
     };
-  }, [x, y, opacity]);
+  }, []);
 
-  return (
-    <>
-      <ParticleConstellation pointer={pointer} />
-      <motion.div aria-hidden="true" className="adventure-cursor-glow"
-        style={{ x, y, opacity }} />
-      <motion.div ref={ringRef} aria-hidden="true" className="adventure-cursor-ring"
-        style={{ x, y, opacity }}><span className="adventure-cursor-core" /></motion.div>
-    </>
-  );
+  return <ParticleConstellation pointer={pointer} />;
 }
 
 function RecruiterLink() {
@@ -290,7 +250,7 @@ export default function NoctryxPortfolio() {
         </>
       )}
       <div inert={showIntro} className="adventure-layout min-h-screen bg-[var(--app-bg)] text-[var(--app-text)] overflow-x-clip relative px-6 md:px-20 py-20 font-sans">
-        {!showIntro && effects && <CursorEffects />}
+        {!showIntro && effects && <AdventureParticles />}
         <a className="skip-content" href="#about">Skip to portfolio content</a>
 
         <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.14),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_30%)]" />

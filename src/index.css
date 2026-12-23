@@ -464,16 +464,6 @@ body {
     radial-gradient(240px 240px at 8% 4%, rgb(34 197 94 / 7%), transparent 100%),
     radial-gradient(230px 230px at 92% 88%, rgb(16 185 129 / 7%), transparent 100%);
 }
-.adventure-cursor-glow {
-  position: fixed;
-  inset: 0 auto auto 0;
-  width: 192px;
-  height: 192px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, rgb(74 222 128 / 10%), transparent 68%);
-  z-index: 0;
-}
 .typed-title { display: inline; animation: title-reveal 0.36s ease-out both; }
 @keyframes title-reveal { from { opacity: 0.7; } to { opacity: 1; } }
 .boot-scanline {
@@ -540,34 +530,30 @@ body {
 }
 
 /* RPG interaction layer: decorative motion stays separate from document layout. */
-.adventure-cursor-glow { margin-left: -96px; margin-top: -96px; will-change: transform, opacity; }
-.adventure-cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  pointer-events: none;
-  z-index: 99998;
-  will-change: transform, opacity;
-}
-.adventure-cursor-core {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 1.5px solid #4ade80;
-  border-radius: 50%;
-  box-shadow: 0 0 9px rgb(74 222 128 / 60%);
-  transform: scale(var(--ring-scale, 1));
-  transition: transform .14s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
-}
+/* Browser-native vector pointer: no cursor-following elements, frame
+   updates, or animation library. The tip is the true click hotspot. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .adventure-layout.has-rpg-cursor,
-  .adventure-layout.has-rpg-cursor * { cursor: none !important; }
-  .adventure-layout.has-rpg-cursor :is(input, textarea, select, video, iframe, [contenteditable], [data-native-cursor]),
-  .adventure-layout.has-rpg-cursor :is(input, textarea, select, video, iframe, [contenteditable], [data-native-cursor]) * { cursor: auto !important; }
+  .adventure-layout {
+    --rpg-arrow: url("/cursor-noctryx.svg") 3 3, auto;
+    --rpg-link: url("/cursor-noctryx-active.svg") 3 3, pointer;
+    cursor: var(--rpg-arrow);
+  }
+  .adventure-layout * { cursor: inherit; }
+  .adventure-layout :is(a[href], button, summary, [role="button"], [role="link"], .cursor-pointer),
+  .adventure-layout :is(a[href], button, summary, [role="button"], [role="link"], .cursor-pointer) * {
+    cursor: var(--rpg-link);
+  }
+  .adventure-layout :is(input, textarea, select, [contenteditable], video, iframe, [data-native-cursor]),
+  .adventure-layout :is(input, textarea, select, [contenteditable], video, iframe, [data-native-cursor]) * {
+    cursor: auto;
+  }
+  .adventure-layout :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+  .adventure-layout :is(:disabled, [aria-disabled="true"]),
+  .adventure-layout :is(:disabled, [aria-disabled="true"]) * {
+    cursor: not-allowed;
+  }
 }
 .active-class-frame {
   position: absolute;
