@@ -540,7 +540,7 @@ body {
 }
 
 /* RPG interaction layer: decorative motion stays separate from document layout. */
-.adventure-cursor-glow { margin-left: -96px; margin-top: -96px; }
+.adventure-cursor-glow { margin-left: -96px; margin-top: -96px; will-change: transform, opacity; }
 .adventure-cursor-ring {
   position: fixed;
   top: 0;
@@ -548,11 +548,20 @@ body {
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
+  pointer-events: none;
+  z-index: 99998;
+  will-change: transform, opacity;
+}
+.adventure-cursor-core {
+  display: block;
+  width: 100%;
+  height: 100%;
   border: 1.5px solid #4ade80;
   border-radius: 50%;
   box-shadow: 0 0 9px rgb(74 222 128 / 60%);
-  pointer-events: none;
-  z-index: 99998;
+  transform: scale(var(--ring-scale, 1));
+  transition: transform .14s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .adventure-layout.has-rpg-cursor,
@@ -670,7 +679,7 @@ body {
   animation-play-state: paused;
 }
 .loadout-track[data-running="true"] { animation-play-state: running; }
-.loadout-viewport:hover .loadout-track { animation-play-state: paused; }
+.loadout-viewport:hover .loadout-track, .adventure-layout[data-scrolling="true"] .loadout-track { animation-play-state: paused; }
 .loadout-run { display: flex; align-items: center; flex-shrink: 0; }
 .loadout-run > span { margin-inline: 18px; color: #d4d4d8; font: 600 12px/1.5 ui-monospace, monospace; letter-spacing: .12em; }
 .loadout-separator { color: #4ade80; margin-left: 12px; }
@@ -678,6 +687,7 @@ body {
 .typed-title { animation: none; }
 .typed-word { display: inline-block; white-space: nowrap; }
 .typed-char { animation: type-char .085s steps(1, end) both; animation-delay: var(--char-delay, 0ms); }
+.adventure-layout[inert] .typed-char { animation-play-state: paused; }
 @keyframes type-char { from { opacity: 0; } to { opacity: 1; } }
 .boot-typed-line { display: inline-block; animation: boot-type .22s steps(var(--boot-steps, 18), end) both; }
 @keyframes boot-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

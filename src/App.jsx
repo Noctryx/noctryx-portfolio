@@ -4,7 +4,7 @@ import { useRPGSounds } from "./hooks/useRPGSounds";
 import { ParticleConstellation } from "./components/ParticleConstellation";
 import { BossIntro } from "./components/BossIntro";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, motion, MotionConfig, useMotionValue, useSpring } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig, useMotionValue } from "framer-motion";
 import { useTheme } from "./hooks/useTheme";
 import { MobileNav } from "./components/MobileNav";
 import { CheckpointRail, LoadoutTicker } from "./components/AdventureHUD";
@@ -55,38 +55,49 @@ function CursorEffects() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const opacity = useMotionValue(0);
-  const targetScale = useMotionValue(1);
-  const scale = useSpring(targetScale, { stiffness: 520, damping: 33 });
+  const ringRef = useRef(null);
 
   useEffect(() => {
     const layout = document.querySelector(".adventure-layout");
     let mode = "native";
     let previousTarget = null;
+    let ownsPointer = false;
     const nativeSelector = "input, textarea, select, [contenteditable], video, iframe, [data-native-cursor]";
     const interactiveSelector = 'a, button, summary, [role="button"], [role="link"]';
     const setMode = (next) => {
       if (next === mode) return;
       mode = next;
-      layout?.classList.toggle("has-rpg-cursor", next !== "native");
+      // Keep the root's cursor styling stable; native form controls override it
+      // in CSS. Only show/hide the small decorative overlay on target changes.
       pointer.current.active = next !== "native";
       opacity.set(next === "native" ? 0 : 1);
-      targetScale.set(next === "interactive" ? 2.6 : 1);
+      ringRef.current?.style.setProperty("--ring-scale", next === "interactive" ? "2.6" : "1");
     };
     const move = (event) => {
-      if (event.pointerType === "touch") { setMode("native"); return; }
+      if (event.pointerType === "touch") { leave(); return; }
       pointer.current.x = event.clientX;
       pointer.current.y = event.clientY;
       x.set(event.clientX);
       y.set(event.clientY);
       const target = event.target instanceof Element ? event.target : null;
+      const inLayout = Boolean(target && layout?.contains(target));
+      if (inLayout !== ownsPointer) {
+        ownsPointer = inLayout;
+        layout?.classList.toggle("has-rpg-cursor", inLayout);
+      }
       if (target !== previousTarget || mode === "native") {
         previousTarget = target;
-        if (!target || !layout?.contains(target) || target.closest(nativeSelector))
+        if (!inLayout || target.closest(nativeSelector))
           setMode("native");
         else setMode(target.closest(interactiveSelector) ? "interactive" : "normal");
       }
     };
-    const leave = () => { previousTarget = null; setMode("native"); };
+    const leave = () => {
+      previousTarget = null;
+      ownsPointer = false;
+      layout?.classList.remove("has-rpg-cursor");
+      setMode("native");
+    };
     const keyboard = (event) => { if (event.key === "Tab") leave(); };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("keydown", keyboard);
@@ -101,15 +112,15 @@ function CursorEffects() {
       window.removeEventListener("blur", leave);
       document.removeEventListener("visibilitychange", leave);
     };
-  }, [x, y, opacity, targetScale]);
+  }, [x, y, opacity]);
 
   return (
     <>
       <ParticleConstellation pointer={pointer} />
       <motion.div aria-hidden="true" className="adventure-cursor-glow"
         style={{ x, y, opacity }} />
-      <motion.div aria-hidden="true" className="adventure-cursor-ring"
-        style={{ x, y, opacity, scale }} />
+      <motion.div ref={ringRef} aria-hidden="true" className="adventure-cursor-ring"
+        style={{ x, y, opacity }}><span className="adventure-cursor-core" /></motion.div>
     </>
   );
 }
@@ -200,6 +211,8 @@ export default function NoctryxPortfolio() {
   useEffect(() => {
     const ids = ["about", "skills", "projects", "experience", "contact"];
     let frame = 0;
+    let idle = 0;
+    const layout = document.querySelector(".adventure-layout");
     const update = () => {
       frame = 0;
       const nav = document.querySelector(".adventure-nav");
@@ -222,10 +235,17 @@ export default function NoctryxPortfolio() {
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    window.addEventListener("scroll", queue, { passive: true });
+    const onScroll = () => {
+      if (layout && layout.dataset.scrolling !== "true") layout.dataset.scrolling = "true";
+      clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        if (layout) delete layout.dataset.scrolling;
+      }, 140);
+      queue();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", queue, { passive: true });
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(queue) : null;
-    const layout = document.querySelector(".adventure-layout");
     if (layout) observer?.observe(layout);
     queue();
     // This entry is loaded dynamically; restore a shared section URL after mount.
@@ -237,7 +257,9 @@ export default function NoctryxPortfolio() {
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
-      window.removeEventListener("scroll", queue);
+      clearTimeout(idle);
+      if (layout) delete layout.dataset.scrolling;
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", queue);
     };
   }, [scrollProgress]);
@@ -498,15 +520,16 @@ export default function NoctryxPortfolio() {
         <LoadoutTicker />
 
         <motion.section
-          initial={effects ? { opacity: 0.65, y: 18 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
           className="relative py-10 grid md:grid-cols-3 gap-6"
         >
-          {traits.map((item) => (
-            <div
+          {traits.map((item, i) => (
+            <motion.div
               key={item.title}
+              initial={effects ? { opacity: 0.75, y: 12 } : false}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.27, delay: i * 0.045, ease: "easeOut" }}
               className="rounded-3xl p-6 border bg-zinc-900/70 border-zinc-800 shadow-xl hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(34,197,94,0.12)] transition"
             >
               <h3 className="text-xl font-semibold mb-3 text-[var(--app-text)]">
@@ -515,25 +538,23 @@ export default function NoctryxPortfolio() {
               <p className="text-[var(--app-text-muted)] leading-relaxed text-sm">
                 {item.text}
               </p>
-            </div>
+            </motion.div>
           ))}
         </motion.section>
 
         <motion.section
           id="skills"
-          initial={effects ? { opacity: 0.65, y: 18 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
           className="relative py-20 space-y-12"
         >
           <div>
-            <div className="flex items-center gap-4 mb-10">
+            <motion.div className="flex items-center gap-4 mb-10" initial={effects ? { opacity: 0.65, x: -12 } : false}
+              whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.24 }}>
               <img src={inventoryIcon} alt="Inventory" className="w-16 h-16" />
               <h2 className="text-4xl font-bold text-[var(--app-text)]">
                 Inventory
               </h2>
-            </div>
+            </motion.div>
             <SkillFilter
               skills={orderedSkills}
               selectedSkill={selectedSkill}
@@ -549,10 +570,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="projects"
-          initial={effects ? { opacity: 0.65, y: 18 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
           className="relative py-20"
         >
           <QuestLog
@@ -567,10 +585,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="experience"
-          initial={effects ? { opacity: 0.65, y: 18 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
           className="relative py-20"
         >
           <div className="space-y-10">
@@ -585,10 +600,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="contact"
-          initial={effects ? { opacity: 0.65, y: 18 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          initial={false}
           className="relative py-20 border-t border-zinc-800 mt-10"
         >
           <div className="max-w-6xl mx-auto">
