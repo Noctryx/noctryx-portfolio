@@ -8,10 +8,7 @@ export const AchievementBadge = ({ isDark }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0.9, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.3 }}
+      data-scroll-reveal
       className={`rounded-3xl p-8 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"

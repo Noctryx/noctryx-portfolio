@@ -32,20 +32,16 @@ export const QuestLog = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0.9, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.3 }}
       className={`quest-log-panel rounded-3xl p-8 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"
           : "bg-white/80 border-green-200/30"
       }`}
     >
-      <p className="text-green-400 tracking-[0.3em] mb-6 text-xs uppercase">
+      <p data-scroll-reveal className="text-green-400 tracking-[0.3em] mb-6 text-xs uppercase">
         📜 Quest Log
       </p>
-      <h3 className="text-3xl font-bold mb-8 text-[var(--app-text)]">
+      <h3 data-scroll-reveal className="text-3xl font-bold mb-8 text-[var(--app-text)]">
         Legendary Encounters Conquered
       </h3>
 
@@ -92,7 +88,7 @@ export const QuestLog = ({
           </div>
 
           <div className="space-y-4">
-            {mainQuests.map((quest, idx) => (
+            {mainQuests.map((quest) => (
               <QuestCard
                 key={quest.title}
                 quest={quest}
@@ -104,7 +100,6 @@ export const QuestLog = ({
                     expandedQuest === quest.title ? null : quest.title,
                   );
                 }}
-                delay={idx * 0.1}
                 questTypeIcon={questTypeIcons[quest.type]}
               />
             ))}
@@ -125,7 +120,7 @@ export const QuestLog = ({
           </div>
 
           <div className="space-y-4">
-            {sideQuests.map((quest, idx) => (
+            {sideQuests.map((quest) => (
               <QuestCard
                 key={quest.title}
                 quest={quest}
@@ -137,7 +132,6 @@ export const QuestLog = ({
                     expandedQuest === quest.title ? null : quest.title,
                   );
                 }}
-                delay={mainQuests.length * 0.1 + idx * 0.1}
                 questTypeIcon={questTypeIcons[quest.type]}
               />
             ))}
@@ -196,7 +190,6 @@ const QuestCard = ({
   isDark,
   isExpanded,
   onToggle,
-  delay,
   questTypeIcon,
 }) => {
   const difficultyColors = {
@@ -207,10 +200,7 @@ const QuestCard = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0.9, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: Math.min(delay, 0.12), duration: 0.25 }}
+      data-scroll-reveal
       className={`rounded-2xl border overflow-hidden cursor-pointer transition ${
         isDark
           ? "bg-zinc-800/40 border-zinc-700/50 hover:border-green-400/50 hover:shadow-[0_0_15px_rgba(34,197,94,0.2)]"

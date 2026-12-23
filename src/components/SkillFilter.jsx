@@ -202,12 +202,10 @@ export function SkillFilter({
 
       {/* Skill group cards */}
       <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {skills.map((group, groupIdx) => (
+        {skills.map((group) => (
           <motion.div
             key={group.key}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: groupIdx * 0.08 }}
+            data-scroll-reveal
             whileHover={{ y: -8 }}
             className="bg-[var(--app-surface)] dark:bg-zinc-800/70 rounded-3xl p-6 border border-[var(--app-border)] dark:border-zinc-700 shadow-xl hover:shadow-[0_0_20px_rgba(34,197,94,0.1)] transition"
           >

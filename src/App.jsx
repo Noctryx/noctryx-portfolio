@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { AnimatePresence, motion, MotionConfig, useMotionValue } from "framer-motion";
 import { useTheme } from "./hooks/useTheme";
 import { MobileNav } from "./components/MobileNav";
-import { CheckpointRail, LoadoutTicker } from "./components/AdventureHUD";
+import { LoadoutTicker } from "./components/AdventureHUD";
 import { TypedText } from "./components/TypedText";
 import { SkillFilter } from "./components/SkillFilter";
 import { ContactForm } from "./components/ContactForm";
@@ -296,7 +296,6 @@ export default function NoctryxPortfolio() {
         <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.14),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_30%)]" />
 
         <div aria-hidden="true" className="adventure-ambient-glow" />
-        <CheckpointRail section={activeSection} progress={scrollProgress} />
 
         <div className="fixed right-10 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col items-center gap-4">
           <div className="w-[2px] h-20 bg-zinc-700" />
@@ -523,13 +522,10 @@ export default function NoctryxPortfolio() {
           initial={false}
           className="relative py-10 grid md:grid-cols-3 gap-6"
         >
-          {traits.map((item, i) => (
-            <motion.div
+          {traits.map((item) => (
+            <div
               key={item.title}
-              initial={effects ? { opacity: 0.75, y: 12 } : false}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.27, delay: i * 0.045, ease: "easeOut" }}
+              data-scroll-reveal
               className="rounded-3xl p-6 border bg-zinc-900/70 border-zinc-800 shadow-xl hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(34,197,94,0.12)] transition"
             >
               <h3 className="text-xl font-semibold mb-3 text-[var(--app-text)]">
@@ -538,7 +534,7 @@ export default function NoctryxPortfolio() {
               <p className="text-[var(--app-text-muted)] leading-relaxed text-sm">
                 {item.text}
               </p>
-            </motion.div>
+            </div>
           ))}
         </motion.section>
 
@@ -548,13 +544,12 @@ export default function NoctryxPortfolio() {
           className="relative py-20 space-y-12"
         >
           <div>
-            <motion.div className="flex items-center gap-4 mb-10" initial={effects ? { opacity: 0.65, x: -12 } : false}
-              whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.24 }}>
+            <div data-scroll-reveal className="flex items-center gap-4 mb-10">
               <img src={inventoryIcon} alt="Inventory" className="w-16 h-16" />
               <h2 className="text-4xl font-bold text-[var(--app-text)]">
                 Inventory
               </h2>
-            </motion.div>
+            </div>
             <SkillFilter
               skills={orderedSkills}
               selectedSkill={selectedSkill}
@@ -604,16 +599,16 @@ export default function NoctryxPortfolio() {
           className="relative py-20 border-t border-zinc-800 mt-10"
         >
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-4xl font-bold mb-4 text-[var(--app-text)]">
+            <h2 data-scroll-reveal className="text-4xl font-bold mb-4 text-[var(--app-text)]">
               📩 Form a Party, Adventurer!
             </h2>
-            <p className="mb-8 text-zinc-400 max-w-2xl">
+            <p data-scroll-reveal className="mb-8 text-zinc-400 max-w-2xl">
               Ready to collaborate? Open to internships, technical networking,
               and building the future together.
             </p>
 
             <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
-              <div className="rounded-3xl p-8 border border-zinc-800 bg-zinc-900/70 backdrop-blur-xl">
+              <div data-scroll-reveal className="rounded-3xl p-8 border border-zinc-800 bg-zinc-900/70 backdrop-blur-xl">
                 <h3 className="text-2xl font-semibold mb-6 text-green-400">
                   Guild Channels
                 </h3>
@@ -663,7 +658,7 @@ export default function NoctryxPortfolio() {
                 </div>
               </div>
 
-              <div className="rounded-3xl p-8 border border-zinc-800 bg-zinc-900/70 backdrop-blur-xl">
+              <div data-scroll-reveal className="rounded-3xl p-8 border border-zinc-800 bg-zinc-900/70 backdrop-blur-xl">
                 <h3 className="text-2xl font-semibold mb-6 text-green-400">
                   Send a Raven
                 </h3>

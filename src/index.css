@@ -587,67 +587,6 @@ body {
   background: linear-gradient(90deg, #16a34a, #86efac);
   pointer-events: none;
 }
-.adventure-checkpoints {
-  position: fixed;
-  z-index: 40;
-  top: 50%;
-  left: 20px;
-  transform: translateY(-50%);
-  display: none;
-  flex-direction: column;
-  gap: 16px;
-}
-@media (min-width: 1280px) {
-  .adventure-checkpoints { display: flex; }
-}
-.checkpoint-track {
-  position: absolute;
-  top: 16px;
-  bottom: 16px;
-  left: 15px;
-  width: 1px;
-  background: #233129;
-  pointer-events: none;
-}
-.checkpoint-fill { width: 100%; height: 100%; transform-origin: top; background: #4ade80; }
-.checkpoint-link { position: relative; display: grid; place-items: center; width: 32px; height: 32px; }
-.checkpoint-node {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  font: 600 9px/1 ui-monospace, monospace;
-  background: #0b140e;
-  border: 1px solid #294a36;
-  border-radius: 50%;
-  color: #a1a1aa;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
-}
-.checkpoint-link[aria-current="location"] .checkpoint-node {
-  color: #06180d;
-  background: #4ade80;
-  border-color: #86efac;
-  box-shadow: 0 0 10px rgb(74 222 128 / 45%);
-  transform: scale(1.07);
-}
-.checkpoint-label {
-  position: absolute;
-  left: 38px;
-  background: #0a1610;
-  border: 1px solid #295138;
-  color: #86efac;
-  font: 600 10px/1 ui-monospace, monospace;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  padding: 8px 10px;
-  border-radius: 5px;
-  opacity: 0;
-  transform: translateX(-4px);
-  transition: opacity .15s ease, transform .15s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.checkpoint-link:is(:hover,:focus-visible) .checkpoint-label { opacity: 1; transform: none; }
 .loadout-hud {
   position: relative;
   margin: 30px auto 10px;
@@ -717,7 +656,35 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .loadout-track { animation: none !important; transform: none !important; width: 100%; }
   .loadout-run:first-child { width: 100%; flex-wrap: wrap; gap: 9px; }
-  .loadout-run:nth-child(2), .loadout-toggle, .checkpoint-fill { display: none; }
+  .loadout-run:nth-child(2), .loadout-toggle { display: none; }
   .typed-char { animation: none !important; opacity: 1 !important; }
   .boot-typed-line, .quest-detail-reveal { animation: none !important; }
+}
+
+/* Native view timelines keep scroll-led motion tied to the visitor's actual
+   scroll position. No scroll hijacking, animation loop, or permanent hiding.
+   Browsers without support receive the normal, fully visible layout. */
+@supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .adventure-layout [data-scroll-reveal] {
+      animation: adventure-reveal linear both;
+      animation-timeline: view(block 90px 0px);
+      animation-range: entry 0% exit 100%;
+    }
+    .adventure-layout [data-scroll-reveal]:focus-within {
+      animation: none;
+      opacity: 1;
+      translate: none;
+    }
+    @keyframes adventure-reveal {
+      entry 0% { opacity: .25; translate: 0 18px; }
+      entry 36%, cover 70% { opacity: 1; translate: 0 0; }
+      exit 100% { opacity: .25; translate: 0 -12px; }
+    }
+    @media (max-width: 767px) {
+      .adventure-layout [data-scroll-reveal] {
+        animation-timeline: view(block 76px 0px);
+      }
+    }
+  }
 }
