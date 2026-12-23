@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef } from "react";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 
 const STATS = [
   {
@@ -65,11 +65,15 @@ export function RadarChart({ stats, level }) {
   // offscreen chart 60 times per second for an intermediate score.
   const animatedValues = STATS.map((stat) => Math.min(10, stats[stat.key] ?? 0));
   const [hovered, setHovered] = useState(null);
+  const radarRef = useRef(null);
+  const inView = useInView(radarRef);
+  const reducedMotion = useReducedMotion();
+  const morph = { duration: inView && !reducedMotion ? 0.32 : 0, ease: "easeOut" };
 
   const dataPath = buildPolygonPath(animatedValues);
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div ref={radarRef} className="flex flex-col items-center gap-6">
       <div className="relative" style={{ width: SIZE, height: SIZE }}>
         <svg
           width={SIZE}
@@ -114,8 +118,10 @@ export function RadarChart({ stats, level }) {
           })}
 
           {/* Filled data polygon */}
-          <path
-            d={dataPath}
+          <motion.path
+            initial={false}
+            animate={{ d: dataPath }}
+            transition={morph}
             fill="rgba(34,197,94,0.12)"
             stroke="rgba(34,197,94,0.6)"
             strokeWidth="1.5"
@@ -132,14 +138,13 @@ export function RadarChart({ stats, level }) {
 
             return (
               <g key={i}>
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={isHovered ? 7 : 4}
+                <motion.circle
+                  initial={false}
+                  animate={{ cx: p.x, cy: p.y, r: isHovered ? 7 : 4 }}
+                  transition={morph}
                   fill={stat.color}
                   stroke="rgba(0,0,0,0.6)"
                   strokeWidth="1.5"
-                  style={{ transition: "r 0.2s ease" }}
                   onMouseEnter={() => setHovered(i)}
                   onMouseLeave={() => setHovered(null)}
                   className="cursor-pointer"

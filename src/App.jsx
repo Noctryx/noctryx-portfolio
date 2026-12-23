@@ -4,9 +4,10 @@ import { useRPGSounds } from "./hooks/useRPGSounds";
 import { ParticleConstellation } from "./components/ParticleConstellation";
 import { BossIntro } from "./components/BossIntro";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, motion, MotionConfig, useMotionValue } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig, useMotionValue, useSpring } from "framer-motion";
 import { useTheme } from "./hooks/useTheme";
 import { MobileNav } from "./components/MobileNav";
+import { CheckpointRail, LoadoutTicker } from "./components/AdventureHUD";
 import { TypedText } from "./components/TypedText";
 import { SkillFilter } from "./components/SkillFilter";
 import { ContactForm } from "./components/ContactForm";
@@ -47,43 +48,68 @@ function shouldSkipIntro() {
   catch { return false; }
 }
 
-// Native pointer remains visible; only the decorative glow tracks it.
-// MotionValues and a mutable ref avoid React renders on every pointer move.
+// The actual cursor position is updated through MotionValues, not React state.
+// Keep the native I-beam, media controls and accessible cursor on native inputs.
 function CursorEffects() {
   const pointer = useRef({ x: 0, y: 0, active: false });
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const opacity = useMotionValue(0);
+  const targetScale = useMotionValue(1);
+  const scale = useSpring(targetScale, { stiffness: 520, damping: 33 });
 
   useEffect(() => {
+    const layout = document.querySelector(".adventure-layout");
+    let mode = "native";
+    let previousTarget = null;
+    const nativeSelector = "input, textarea, select, [contenteditable], video, iframe, [data-native-cursor]";
+    const interactiveSelector = 'a, button, summary, [role="button"], [role="link"]';
+    const setMode = (next) => {
+      if (next === mode) return;
+      mode = next;
+      layout?.classList.toggle("has-rpg-cursor", next !== "native");
+      pointer.current.active = next !== "native";
+      opacity.set(next === "native" ? 0 : 1);
+      targetScale.set(next === "interactive" ? 2.6 : 1);
+    };
     const move = (event) => {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch") { setMode("native"); return; }
       pointer.current.x = event.clientX;
       pointer.current.y = event.clientY;
-      pointer.current.active = true;
-      x.set(event.clientX - 96);
-      y.set(event.clientY - 96);
-      opacity.set(1);
+      x.set(event.clientX);
+      y.set(event.clientY);
+      const target = event.target instanceof Element ? event.target : null;
+      if (target !== previousTarget || mode === "native") {
+        previousTarget = target;
+        if (!target || !layout?.contains(target) || target.closest(nativeSelector))
+          setMode("native");
+        else setMode(target.closest(interactiveSelector) ? "interactive" : "normal");
+      }
     };
-    const leave = () => {
-      pointer.current.active = false;
-      opacity.set(0);
-    };
+    const leave = () => { previousTarget = null; setMode("native"); };
+    const keyboard = (event) => { if (event.key === "Tab") leave(); };
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("keydown", keyboard);
     document.documentElement.addEventListener("pointerleave", leave);
     window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", leave);
     return () => {
+      leave();
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("keydown", keyboard);
       document.documentElement.removeEventListener("pointerleave", leave);
       window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", leave);
     };
-  }, [x, y, opacity]);
+  }, [x, y, opacity, targetScale]);
 
   return (
     <>
       <ParticleConstellation pointer={pointer} />
       <motion.div aria-hidden="true" className="adventure-cursor-glow"
         style={{ x, y, opacity }} />
+      <motion.div aria-hidden="true" className="adventure-cursor-ring"
+        style={{ x, y, opacity, scale }} />
     </>
   );
 }
@@ -113,6 +139,7 @@ export default function NoctryxPortfolio() {
   }, []);
   const showIntro = !introComplete && effects;
   const activeSectionRef = useRef("about");
+  const scrollProgress = useMotionValue(0);
 
   const classConfig = CLASSES[selectedClass] ?? CLASSES.GENERALIST;
 
@@ -177,6 +204,8 @@ export default function NoctryxPortfolio() {
       frame = 0;
       const nav = document.querySelector(".adventure-nav");
       const line = (nav?.offsetHeight ?? 80) + 36;
+      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProgress.set(Math.min(1, Math.max(0, window.scrollY / scrollable)));
       let current = ids[0];
       for (const id of ids) {
         const element = document.getElementById(id);
@@ -195,6 +224,9 @@ export default function NoctryxPortfolio() {
     };
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue, { passive: true });
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(queue) : null;
+    const layout = document.querySelector(".adventure-layout");
+    if (layout) observer?.observe(layout);
     queue();
     // This entry is loaded dynamically; restore a shared section URL after mount.
     const initialId = location.hash.slice(1);
@@ -204,10 +236,11 @@ export default function NoctryxPortfolio() {
     }
     return () => {
       cancelAnimationFrame(frame);
+      observer?.disconnect();
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, []);
+  }, [scrollProgress]);
 
   const traits = [
     {
@@ -241,6 +274,7 @@ export default function NoctryxPortfolio() {
         <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_top_right,rgba(34,197,94,0.14),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_30%)]" />
 
         <div aria-hidden="true" className="adventure-ambient-glow" />
+        <CheckpointRail section={activeSection} progress={scrollProgress} />
 
         <div className="fixed right-10 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col items-center gap-4">
           <div className="w-[2px] h-20 bg-zinc-700" />
@@ -322,9 +356,9 @@ export default function NoctryxPortfolio() {
             ))}
           </div>
 
-          <MobileNav
-            activeSection={activeSection}
-          />
+          <MobileNav activeSection={activeSection} />
+          <motion.div aria-hidden="true" className="adventure-scroll-progress"
+            style={{ scaleX: scrollProgress }} />
         </nav>
 
         <motion.section
@@ -347,7 +381,7 @@ export default function NoctryxPortfolio() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -14 }}
-                  transition={{ duration: 0.32, ease: "easeOut" }}
+                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-5"
                 >
                   <p className="text-xl md:text-2xl text-[var(--app-text)] leading-relaxed max-w-2xl">
@@ -430,13 +464,18 @@ export default function NoctryxPortfolio() {
                     aria-pressed={selectedClass === key}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className={`rounded-2xl border px-4 py-3 text-left transition ${
+                    className={`relative rounded-2xl border px-4 py-3 text-left transition ${
                       selectedClass === key
-                        ? "border-green-400 bg-green-400/15 shadow-[0_0_14px_rgba(34,197,94,0.28)]"
+                        ? "border-transparent bg-green-400/10"
                         : "border-zinc-800 bg-black/20 hover:border-green-400/50"
                     }`}
                   >
-                    <div className="flex flex-col items-center gap-2 text-center py-1">
+                    {selectedClass === key && (
+                      <motion.span aria-hidden="true" layoutId="active-class-frame"
+                        className="active-class-frame"
+                        transition={{ type: "spring", stiffness: 470, damping: 36 }} />
+                    )}
+                    <div className="relative flex flex-col items-center gap-2 text-center py-1">
                       <span className="text-2xl">{classData.icon}</span>
                       <p className="text-sm font-semibold text-[var(--app-text)]">
                         {classData.name}
@@ -456,11 +495,13 @@ export default function NoctryxPortfolio() {
           </div>
         </motion.section>
 
+        <LoadoutTicker />
+
         <motion.section
-          initial={effects ? { opacity: 0.9, y: 12 } : false}
+          initial={effects ? { opacity: 0.65, y: 18 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.32, ease: "easeOut" }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           className="relative py-10 grid md:grid-cols-3 gap-6"
         >
           {traits.map((item) => (
@@ -480,10 +521,10 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="skills"
-          initial={effects ? { opacity: 0.9, y: 12 } : false}
+          initial={effects ? { opacity: 0.65, y: 18 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.32, ease: "easeOut" }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           className="relative py-20 space-y-12"
         >
           <div>
@@ -508,10 +549,10 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="projects"
-          initial={effects ? { opacity: 0.9, y: 12 } : false}
+          initial={effects ? { opacity: 0.65, y: 18 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.32, ease: "easeOut" }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           className="relative py-20"
         >
           <QuestLog
@@ -526,10 +567,10 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="experience"
-          initial={effects ? { opacity: 0.9, y: 12 } : false}
+          initial={effects ? { opacity: 0.65, y: 18 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.32, ease: "easeOut" }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           className="relative py-20"
         >
           <div className="space-y-10">
@@ -544,10 +585,10 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="contact"
-          initial={effects ? { opacity: 0.9, y: 12 } : false}
+          initial={effects ? { opacity: 0.65, y: 18 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.32, ease: "easeOut" }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           className="relative py-20 border-t border-zinc-800 mt-10"
         >
           <div className="max-w-6xl mx-auto">

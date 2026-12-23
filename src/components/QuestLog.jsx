@@ -250,7 +250,8 @@ const QuestCard = ({
 
               <div className="flex-shrink-0 text-right">
                 <div
-                  className={`inline-block px-2 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wide text-white bg-gradient-to-r ${
+                  data-expanded={isExpanded}
+                  className={`quest-difficulty-badge ${quest.difficulty.toLowerCase()} inline-block px-2 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wide text-white bg-gradient-to-r ${
                     difficultyColors[quest.difficulty]
                   }`}
                 >
@@ -294,11 +295,11 @@ const QuestCard = ({
       <AnimatePresence>
         {isExpanded && (
           <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className={`border-t overflow-hidden ${
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className={`quest-detail-reveal border-t overflow-hidden ${
               isDark ? "border-zinc-700/50" : "border-gray-200/50"
             }`}
           >

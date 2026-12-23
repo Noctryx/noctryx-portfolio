@@ -538,3 +538,176 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* RPG interaction layer: decorative motion stays separate from document layout. */
+.adventure-cursor-glow { margin-left: -96px; margin-top: -96px; }
+.adventure-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1.5px solid #4ade80;
+  border-radius: 50%;
+  box-shadow: 0 0 9px rgb(74 222 128 / 60%);
+  pointer-events: none;
+  z-index: 99998;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .adventure-layout.has-rpg-cursor,
+  .adventure-layout.has-rpg-cursor * { cursor: none !important; }
+  .adventure-layout.has-rpg-cursor :is(input, textarea, select, video, iframe, [contenteditable], [data-native-cursor]),
+  .adventure-layout.has-rpg-cursor :is(input, textarea, select, video, iframe, [contenteditable], [data-native-cursor]) * { cursor: auto !important; }
+}
+.active-class-frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #4ade80;
+  border-radius: inherit;
+  box-shadow: 0 0 14px rgb(34 197 94 / 28%);
+  pointer-events: none;
+}
+.adventure-scroll-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #16a34a, #86efac);
+  pointer-events: none;
+}
+.adventure-checkpoints {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 1280px) {
+  .adventure-checkpoints { display: flex; }
+}
+.checkpoint-track {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 15px;
+  width: 1px;
+  background: #233129;
+  pointer-events: none;
+}
+.checkpoint-fill { width: 100%; height: 100%; transform-origin: top; background: #4ade80; }
+.checkpoint-link { position: relative; display: grid; place-items: center; width: 32px; height: 32px; }
+.checkpoint-node {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  font: 600 9px/1 ui-monospace, monospace;
+  background: #0b140e;
+  border: 1px solid #294a36;
+  border-radius: 50%;
+  color: #a1a1aa;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.checkpoint-link[aria-current="location"] .checkpoint-node {
+  color: #06180d;
+  background: #4ade80;
+  border-color: #86efac;
+  box-shadow: 0 0 10px rgb(74 222 128 / 45%);
+  transform: scale(1.07);
+}
+.checkpoint-label {
+  position: absolute;
+  left: 38px;
+  background: #0a1610;
+  border: 1px solid #295138;
+  color: #86efac;
+  font: 600 10px/1 ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  border-radius: 5px;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity .15s ease, transform .15s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.checkpoint-link:is(:hover,:focus-visible) .checkpoint-label { opacity: 1; transform: none; }
+.loadout-hud {
+  position: relative;
+  margin: 30px auto 10px;
+  max-width: 100%;
+  border: 1px solid rgb(74 222 128 / 18%);
+  background: rgb(9 23 14 / 60%);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.loadout-hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  color: #86efac;
+  border-bottom: 1px solid rgb(74 222 128 / 12%);
+  font: 600 10px/1.5 ui-monospace, monospace;
+  letter-spacing: .2em;
+}
+.loadout-led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; margin-right: 7px; }
+.loadout-toggle { display: grid; place-items: center; min-width: 34px; min-height: 30px; border-radius: 6px; }
+.loadout-toggle:hover { background: rgb(74 222 128 / 12%); }
+.loadout-viewport { overflow: hidden; padding-block: 13px; }
+.loadout-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: loadout-loop 34s linear infinite;
+  animation-play-state: paused;
+}
+.loadout-track[data-running="true"] { animation-play-state: running; }
+.loadout-viewport:hover .loadout-track { animation-play-state: paused; }
+.loadout-run { display: flex; align-items: center; flex-shrink: 0; }
+.loadout-run > span { margin-inline: 18px; color: #d4d4d8; font: 600 12px/1.5 ui-monospace, monospace; letter-spacing: .12em; }
+.loadout-separator { color: #4ade80; margin-left: 12px; }
+@keyframes loadout-loop { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.typed-title { animation: none; }
+.typed-word { display: inline-block; white-space: nowrap; }
+.typed-char { animation: type-char .085s steps(1, end) both; animation-delay: var(--char-delay, 0ms); }
+@keyframes type-char { from { opacity: 0; } to { opacity: 1; } }
+.boot-typed-line { display: inline-block; animation: boot-type .22s steps(var(--boot-steps, 18), end) both; }
+@keyframes boot-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.quest-difficulty-badge { position: relative; isolation: isolate; }
+.quest-difficulty-badge { --quest-glow: #22d3ee; }
+.quest-difficulty-badge.legendary { --quest-glow: #fb923c; }
+.quest-difficulty-badge.rare { --quest-glow: #c084fc; }
+.quest-difficulty-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 12px var(--quest-glow);
+  opacity: .32;
+  z-index: -1;
+  pointer-events: none;
+}
+.quest-card-heading:is(:hover, :focus-visible) .quest-difficulty-badge::after,
+.quest-difficulty-badge[data-expanded="true"]::after { animation: quest-glow 1.8s ease-in-out 2; }
+@keyframes quest-glow { 0%,100% { opacity: .32; } 50% { opacity: .85; } }
+.quest-detail-reveal { animation: quest-slide-in .23s ease-out both; }
+@keyframes quest-slide-in { from { opacity: .5; transform: translateY(-7px); } to { opacity: 1; transform: none; } }
+@media (max-width: 767px) {
+  .loadout-run > span { margin-inline: 12px; font-size: 10px; }
+  .loadout-toggle { min-height: 40px; min-width: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadout-track { animation: none !important; transform: none !important; width: 100%; }
+  .loadout-run:first-child { width: 100%; flex-wrap: wrap; gap: 9px; }
+  .loadout-run:nth-child(2), .loadout-toggle, .checkpoint-fill { display: none; }
+  .typed-char { animation: none !important; opacity: 1 !important; }
+  .boot-typed-line, .quest-detail-reveal { animation: none !important; }
+}

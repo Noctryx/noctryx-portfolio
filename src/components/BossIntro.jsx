@@ -9,33 +9,33 @@ const BOOT_LINES = [
     delay: 0,
     color: "text-zinc-500",
   },
-  { text: "> LOADING ADVENTURER DATA...", delay: 90, color: "text-zinc-500" },
+  { text: "> LOADING ADVENTURER DATA...", delay: 100, color: "text-zinc-500" },
   {
     text: "> CLASS: GENERALIST DETECTED",
-    delay: 180,
+    delay: 200,
     color: "text-green-400",
   },
-  { text: `> SKILLS: ${skillCount} UNLOCKED`, delay: 270, color: "text-green-400" },
+  { text: `> SKILLS: ${skillCount} UNLOCKED`, delay: 300, color: "text-green-400" },
   {
     text: `> ACHIEVEMENTS: ${earned} / ${ACHIEVEMENTS.length} EARNED`,
-    delay: 360,
+    delay: 400,
     color: "text-green-400",
   },
   {
     text: "> XP THRESHOLD: ████████████ EXCEEDED",
-    delay: 450,
+    delay: 500,
     color: "text-amber-400",
   },
   {
     text: "> WARNING: HIGH-LEVEL ADVENTURER DETECTED",
-    delay: 540,
+    delay: 600,
     color: "text-red-400",
   },
-  { text: "> LOADING PORTFOLIO...", delay: 630, color: "text-zinc-400" },
+  { text: "> LOADING PORTFOLIO...", delay: 700, color: "text-zinc-400" },
 ];
 
-const HERO_APPEAR_DELAY = 720;
-const BOOT_END = 1500;
+const HERO_APPEAR_DELAY = 870;
+const BOOT_END = 1700;
 
 export function BossIntro({ onComplete }) {
   const [visibleLines, setVisibleLines] = useState([]);
@@ -138,7 +138,7 @@ export function BossIntro({ onComplete }) {
                       transition={{ duration: 0.12, ease: "easeOut" }}
                       className={`leading-relaxed ${line.color}`}
                     >
-                      {line.text}
+                      <span className="boot-typed-line" style={{ "--boot-steps": line.text.length }}>{line.text}</span>
                     </motion.div>
                   )}
                 </AnimatePresence>

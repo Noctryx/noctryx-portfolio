@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 export function MobileNav({ activeSection }) {
@@ -36,6 +36,7 @@ export function MobileNav({ activeSection }) {
   const handleNavClick = () => setIsOpen(false);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="md:hidden">
       <button
         ref={toggleRef}
@@ -90,5 +91,6 @@ export function MobileNav({ activeSection }) {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }
