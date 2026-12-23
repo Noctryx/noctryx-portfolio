@@ -225,7 +225,7 @@ export default function NoctryxPortfolio() {
   ];
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={effects ? "user" : "always"}>
       {showIntro && (
         <>
           <div className="fixed top-6 right-6 z-[100000]">
@@ -338,7 +338,7 @@ export default function NoctryxPortfolio() {
               <p className="text-green-400 tracking-[0.3em] text-sm uppercase">
                 • AI EXPLORER • PRODUCT BUILDER
               </p>
-              <h1 className="text-5xl md:text-7xl font-extrabold leading-tight max-w-2xl">
+              <h1 className="adventure-hero-title text-5xl md:text-7xl font-extrabold leading-tight max-w-2xl">
                 <TypedText text="P Venkata Srinivas" />
               </h1>
               <AnimatePresence mode="wait" initial={false}>
@@ -350,14 +350,14 @@ export default function NoctryxPortfolio() {
                   transition={{ duration: 0.32, ease: "easeOut" }}
                   className="space-y-5"
                 >
-                  <p className="text-2xl text-[var(--app-text)] leading-relaxed max-w-2xl">
+                  <p className="text-xl md:text-2xl text-[var(--app-text)] leading-relaxed max-w-2xl">
                     {classConfig.heroIntro}{" "}
                     <span className="text-green-400">
                       {classConfig.heroHighlight}
                     </span>{" "}
                     {classConfig.heroTagline}
                   </p>
-                  <p className="text-lg max-w-2xl leading-relaxed text-[var(--app-text-muted)]">
+                  <p className="text-base md:text-lg max-w-2xl leading-relaxed text-[var(--app-text-muted)]">
                     {classConfig.heroSubline}
                   </p>
                   <div className="inline-flex items-center gap-3 rounded-2xl border border-green-400/20 bg-green-400/10 px-4 py-3 text-sm text-[var(--app-text)]">
@@ -368,6 +368,30 @@ export default function NoctryxPortfolio() {
                   </div>
                 </motion.div>
               </AnimatePresence>
+            </div>
+
+            <div className="adventure-hero-actions flex gap-4 flex-wrap">
+              <ArcaneButton
+                onClick={() => smoothScrollTo("projects")}
+                type="button"
+              >
+                Enter Quest Log
+              </ArcaneButton>
+              <ArcaneButton
+                as="a"
+                href="/P_Venkata_Srinivas_Resume.pdf"
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download résumé
+              </ArcaneButton>
+              <ArcaneButton
+                onClick={() => smoothScrollTo("contact")}
+                type="button"
+              >
+                Contact me
+              </ArcaneButton>
             </div>
 
             <div
@@ -387,29 +411,6 @@ export default function NoctryxPortfolio() {
               </div>
             </div>
 
-            <div className="flex gap-4 flex-wrap">
-              <ArcaneButton
-                onClick={() => smoothScrollTo("projects")}
-                type="button"
-              >
-                Enter Quest Log
-              </ArcaneButton>
-              <ArcaneButton
-                as="a"
-                href="/P_Venkata_Srinivas_Resume.pdf"
-                download
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Adventurer's Insignia
-              </ArcaneButton>
-              <ArcaneButton
-                onClick={() => smoothScrollTo("contact")}
-                type="button"
-              >
-                Send a Raven
-              </ArcaneButton>
-            </div>
           </div>
 
           <div className="space-y-6">
@@ -456,7 +457,7 @@ export default function NoctryxPortfolio() {
         </motion.section>
 
         <motion.section
-          initial={{ opacity: 0.9, y: 12 }}
+          initial={effects ? { opacity: 0.9, y: 12 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.32, ease: "easeOut" }}
@@ -479,7 +480,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="skills"
-          initial={{ opacity: 0.9, y: 12 }}
+          initial={effects ? { opacity: 0.9, y: 12 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.32, ease: "easeOut" }}
@@ -507,7 +508,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="projects"
-          initial={{ opacity: 0.9, y: 12 }}
+          initial={effects ? { opacity: 0.9, y: 12 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.32, ease: "easeOut" }}
@@ -525,7 +526,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="experience"
-          initial={{ opacity: 0.9, y: 12 }}
+          initial={effects ? { opacity: 0.9, y: 12 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.32, ease: "easeOut" }}
@@ -543,7 +544,7 @@ export default function NoctryxPortfolio() {
 
         <motion.section
           id="contact"
-          initial={{ opacity: 0.9, y: 12 }}
+          initial={effects ? { opacity: 0.9, y: 12 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.32, ease: "easeOut" }}

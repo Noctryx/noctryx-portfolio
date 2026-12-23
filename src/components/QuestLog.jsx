@@ -36,7 +36,7 @@ export const QuestLog = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.3 }}
-      className={`rounded-3xl p-8 border backdrop-blur-xl ${
+      className={`quest-log-panel rounded-3xl p-8 border backdrop-blur-xl ${
         isDark
           ? "bg-zinc-900/70 border-zinc-800/50"
           : "bg-white/80 border-green-200/30"
@@ -218,7 +218,7 @@ const QuestCard = ({
       }`}
     >
       <div
-        className="p-5"
+        className="quest-card-heading p-5"
         role="button"
         tabIndex={0}
         aria-expanded={isExpanded}
@@ -230,8 +230,8 @@ const QuestCard = ({
           }
         }}
       >
-        <div className="flex items-start gap-4">
-          <div className="text-3xl flex-shrink-0">{questTypeIcon}</div>
+        <div className="flex items-start gap-2 sm:gap-4">
+          <div className="text-xl sm:text-3xl flex-shrink-0">{questTypeIcon}</div>
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 mb-2">
@@ -250,7 +250,7 @@ const QuestCard = ({
 
               <div className="flex-shrink-0 text-right">
                 <div
-                  className={`inline-block px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide text-white bg-gradient-to-r ${
+                  className={`inline-block px-2 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wide text-white bg-gradient-to-r ${
                     difficultyColors[quest.difficulty]
                   }`}
                 >

@@ -504,7 +504,20 @@ body {
   outline-offset: 4px;
 }
 @media (max-width: 767px) {
-  .adventure-layout section[id] { scroll-margin-top: 96px; }
+  .adventure-layout section[id] { scroll-margin-top: 80px; }
+  .adventure-nav { padding-block: 10px; }
+  .adventure-layout > section[id]:not(#about) { padding-block: 44px; }
+  .adventure-hero-title { font-size: clamp(2.35rem, 10vw, 3.125rem); }
+  .adventure-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .adventure-hero-actions .arcane-btn { min-width: 0; width: 100%; padding-inline: 8px; font-size: 0.73rem; }
+  .adventure-hero-actions .arcane-btn:last-child { grid-column: 1 / -1; }
+  .quest-log-panel { padding: 20px; }
+  .quest-log-panel h3 { font-size: 1.6rem; line-height: 1.25; }
+  .quest-card-heading { padding: 14px; }
   .adventure-layout .arcane-btn { min-height: 48px; }
   .adventure-layout { padding-inline: clamp(14px, 4vw, 24px); }
 }
